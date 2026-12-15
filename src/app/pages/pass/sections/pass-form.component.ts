@@ -4,11 +4,12 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { AnalyticsService } from '../../../core/analytics.service';
+import { LOYA_CONFIG } from '../../../core/api/loya.config';
 import { PassLeadService, latinDigits, normalizeEgyptianMobile } from '../../../core/pass-lead.service';
 import { injectIsBrowser } from '../../../core/platform';
 import { loyaErrorMessage, loyaServerMessage } from '../loya-json';
 import { PassCardComponent } from '../pass-card/pass-card.component';
-import { AuthTab, PassStateService } from '../pass-state.service';
+import { AuthTab, ExistingAccountLoginError, PassStateService } from '../pass-state.service';
 import { CAR_BRANDS, money } from '../pass.data';
 import { RevealDirective } from '../reveal.directive';
 
@@ -235,46 +236,69 @@ export class PassFormComponent {
     this.error.set(null);
     this.accountExists.set(false);
 
+    const email = v.email.trim();
+    const lead = {
+      name,
+      phone,
+      carBrand: v.brand.trim(),
+      carModel: v.model.trim(),
+    };
+
     this.state
-      .register({ fullName: name, phoneNumber: phone, email: v.email.trim(), password: v.password }, car)
+      .register({ fullName: name, phoneNumber: phone, email, password: v.password }, car)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ requested }) => {
-          this.sending.set(false);
-          const plan = this.plan();
-          this.analytics.track('sign_up', { method: 'loya', location: 'pass_page' });
-          if (requested) {
-            this.analytics.track('generate_lead', { method: 'forto_pass_loya', location: 'pass_page', value: plan.price });
-            const reference = this.state.sentRequest()?.reference ?? null;
-            this.leads
-              .submit(
-                this.leads.build({
-                  name,
-                  phone,
-                  carBrand: v.brand.trim(),
-                  carModel: v.model.trim(),
-                  planName: plan.name,
-                  price: plan.price,
-                  period: plan.period,
-                  planId: plan.id,
-                  orderId: reference,
-                }),
-              )
-              .subscribe();
-          }
-          this.form.reset();
-          this.submitted.set(false);
-          this.scrollToTop();
-        },
+        next: ({ requested, existingAccount }) => this.finishRequest(requested, existingAccount, lead),
         error: (err: unknown) => {
           this.sending.set(false);
+          const loginErr = err instanceof ExistingAccountLoginError ? err.reason : null;
+          if (loginErr) {
+            const wrongPassword =
+              loginErr instanceof HttpErrorResponse && (loginErr.status === 401 || loginErr.status === 400) && !loyaServerMessage(loginErr);
+            this.accountExists.set(true);
+            this.error.set(
+              wrongPassword
+                ? 'رقم الموبايل مرتبط بحساب موجود، وكلمة المرور مش هي اللي الحساب متسجل بيها.'
+                : loyaErrorMessage(loginErr, 'رقم الموبايل مرتبط بحساب موجود.'),
+            );
+            return;
+          }
           const message = loyaErrorMessage(err, 'مش قادرين نعمل حسابك دلوقتي. جرّب تاني.');
           this.error.set(message);
           this.accountExists.set(
-            (err instanceof HttpErrorResponse && err.status === 409) || /exist|already|taken|duplicate|مسجل|موجود|مستخدم/i.test(message),
+            (err instanceof HttpErrorResponse && err.status === 409) || /exist|already|taken|duplicate|مسجل|موجود|مستخدم|مرتبط/i.test(message),
           );
         },
       });
+  }
+
+  private finishRequest(
+    requested: boolean,
+    existingAccount: boolean,
+    lead: { name: string; phone: string; carBrand: string; carModel: string },
+  ): void {
+    this.sending.set(false);
+    const plan = this.plan();
+    this.analytics.track(existingAccount ? 'login' : 'sign_up', { method: 'loya', location: 'pass_page' });
+    if (requested) {
+      this.analytics.track('generate_lead', { method: 'forto_pass_loya', location: 'pass_page', value: plan.price });
+      const reference = this.state.sentRequest()?.reference ?? null;
+      this.leads
+        .submit(
+          this.leads.build({
+            ...lead,
+            planName: plan.name,
+            price: plan.price,
+            period: plan.period,
+            planId: LOYA_CONFIG.fortoPlanId,
+            orderId: reference,
+          }),
+        )
+        .subscribe();
+    }
+    this.form.reset();
+    this.submitted.set(false);
+    this.scrollToTop();
   }
 
   private scrollToTop(): void {

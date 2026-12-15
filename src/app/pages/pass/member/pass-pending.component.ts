@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
+import { LOYA_CONFIG } from '../../../core/api/loya.config';
 import { PassLeadService } from '../../../core/pass-lead.service';
 import { SITE } from '../../../core/site.config';
 import { SUBSCRIPTION_STATUS_LABEL } from '../forto-pass.models';
@@ -53,7 +54,7 @@ export class PassPendingComponent {
       planName: this.planName(),
       price: this.price(),
       period: plan.period,
-      planId: this.sub()?.planId ?? plan.id,
+      planId: this.sub()?.planId ?? LOYA_CONFIG.fortoPlanId,
       orderId: this.reference(),
     });
   });

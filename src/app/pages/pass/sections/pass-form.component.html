@@ -47,7 +47,7 @@
             <button
               type="button"
               class="fp-btn fp-btn-brand w-full text-[1.05rem]"
-              [disabled]="state.applying() || state.planStatus() !== 'ready'"
+              [disabled]="state.applying()"
               [attr.aria-busy]="state.applying()"
               (click)="state.applyNow()"
             >
@@ -58,9 +58,6 @@
                 تقديم طلب الاشتراك الآن
               }
             </button>
-            @if (state.planStatus() === 'unavailable') {
-              <p class="text-center text-xs text-zinc-500">الباقة مش متاحة من السيستم دلوقتي، جرّب كمان شوية.</p>
-            }
           </div>
         } @else {
           <!-- Custom tabs (no <select>) -->

@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, catchError, finalize, forkJoin, map, of, switchMap, tap, throwError } from 'rxjs';
@@ -30,7 +31,19 @@ export type AuthTab = 'login' | 'register';
 const STATUS_PRIORITY: readonly SubscriptionStatus[] = ['active', 'suspended', 'pending', 'unknown', 'expired', 'terminated'];
 const MEMBER_STATUSES: readonly SubscriptionStatus[] = ['active', 'suspended', 'expired', 'terminated'];
 
+function accountAlreadyExists(err: unknown): boolean {
+  if (err instanceof HttpErrorResponse && err.status === 409) return true;
+  return /exist|already|taken|duplicate|مسجل|موجود|مستخدم|مرتبط/i.test(loyaErrorMessage(err, ''));
+}
+
 const UNAVAILABLE = 'حسابات الأعضاء مش متاحة دلوقتي. كلمنا على واتساب ونخلّصلك طلبك.';
+
+/** Register found the account, then signing in with the form password failed. */
+export class ExistingAccountLoginError extends Error {
+  constructor(readonly reason: unknown) {
+    super('existing-account');
+  }
+}
 
 /** State shared by the sections of the Forto Pass page (provided by the page itself). */
 @Injectable()
@@ -133,7 +146,8 @@ export class PassStateService {
     if (fromDetails.length) return fromDetails;
     const plan = this.plan();
     const sub = this.subscription();
-    return plan.id != null && (sub?.planId == null || sub.planId === plan.id) ? benefitsFromPlan(plan) : [];
+    const shownId = plan.id ?? LOYA_CONFIG.fortoPlanId;
+    return sub?.planId == null || sub.planId === shownId || sub.planId === LOYA_CONFIG.fortoPlanId ? benefitsFromPlan(plan) : [];
   });
 
   private accountLoad?: Subscription;
@@ -200,19 +214,26 @@ export class PassStateService {
   }
 
   /**
-   * Tab 2: register (+ login when register gives no token), then send the subscription request.
-   * Errors before the account exists come out of the Observable; a failed request after it does
-   * not, it lands on the "apply" view with the server's message so the member can retry there.
+   * Tab 2: register, or sign in when the phone/email is already an account, then send the
+   * subscription request. Errors before the session exists come out of the Observable; a failed
+   * request after it does not, it lands on the "apply" view so the member can retry there.
    */
-  register(request: Omit<RegisterRequest, 'role'>, car: string): Observable<{ requested: boolean }> {
+  register(request: Omit<RegisterRequest, 'role'>, car: string): Observable<{ requested: boolean; existingAccount: boolean }> {
     if (!loyaEnabled()) return throwError(() => new Error(UNAVAILABLE));
     this.car.set(car);
     this.registering.set(true);
     return this.auth.register(request).pipe(
+      map(() => false),
+      catchError((err: unknown) => {
+        if (!accountAlreadyExists(err)) return throwError(() => err);
+        return this.loginEither(request.phoneNumber, request.email, request.password).pipe(
+          map(() => true),
+          catchError((loginErr: unknown) => throwError(() => new ExistingAccountLoginError(loginErr))),
+        );
+      }),
       tap(() => this.sessionNotice.set(null)),
-      switchMap(() => this.sendRequest()),
-      tap((requested) => this.refreshAccount(requested)),
-      map((requested) => ({ requested })),
+      switchMap((existingAccount) => this.sendRequest().pipe(map((requested) => ({ requested, existingAccount })))),
+      tap(({ requested }) => this.refreshAccount(requested)),
       finalize(() => this.registering.set(false)),
     );
   }
@@ -227,13 +248,9 @@ export class PassStateService {
       });
   }
 
-  /** POST subscribe/{planId}; true when Loya took it. Never errors: the message goes to `applyError`. */
+  /** POST /api/user-subscriptions/subscribe/2; true when Loya took it. Never errors: the message goes to `applyError`. */
   private sendRequest(): Observable<boolean> {
-    const planId = this.plan().id;
-    if (planId == null) {
-      this.applyError.set('الباقة لسه بتتحمّل من السيستم. استنى ثواني وجرّب تاني.');
-      return of(false);
-    }
+    const planId = LOYA_CONFIG.fortoPlanId;
     this.applying.set(true);
     this.applyError.set(null);
     return this.api.subscribe(planId).pipe(
@@ -318,12 +335,30 @@ export class PassStateService {
     const forto = all.filter((s) => {
       if (s.status === 'cancelled') return false;
       if (s.merchantId != null) return s.merchantId === fortoId;
-      if (s.planId != null && (planIds.size || plan != null)) return planIds.has(s.planId) || s.planId === plan;
+      if (s.planId != null && (planIds.size || plan != null)) {
+        return planIds.has(s.planId) || s.planId === plan || s.planId === LOYA_CONFIG.fortoPlanId;
+      }
       return true;
     });
     const rank = (s: MemberSubscription) => STATUS_PRIORITY.indexOf(s.status);
     const time = (s: MemberSubscription) => Date.parse(s.startDate ?? s.createdAt ?? '') || s.id || 0;
     return [...forto].sort((a, b) => rank(a) - rank(b) || time(b) - time(a))[0] ?? null;
+  }
+
+  /** Phone first (the duplicate Loya names), then the email when that login is refused. */
+  private loginEither(phone: string, email: string, password: string): Observable<string> {
+    const loginWith = (emailOrPhone: string) => this.auth.login({ emailOrPhone, password });
+    return loginWith(phone).pipe(
+      catchError((err: unknown) => {
+        if (!email || email === phone || !this.otherIdentifierWorthTrying(err)) return throwError(() => err);
+        return loginWith(email);
+      }),
+    );
+  }
+
+  /** Phone login can 400/401 when the account is the email (or the other way around). Not a 5xx. */
+  private otherIdentifierWorthTrying(err: unknown): boolean {
+    return err instanceof HttpErrorResponse && (err.status === 400 || err.status === 401 || err.status === 404);
   }
 
   private expireSession(): void {

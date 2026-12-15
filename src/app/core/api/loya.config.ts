@@ -13,6 +13,11 @@ export const LOYA_CONFIG = {
   loyaApiBaseUrl: '/loya',
   /** Forto's merchant id in Loya (FORTO_MERCHANT_ID): "Forto / فورتو" in GET /api/Merchants. */
   fortoMerchantId: 2 as number | null,
+  /**
+   * Forto Pass plan. The request form always posts
+   * POST /api/user-subscriptions/subscribe/{fortoPlanId} — fixed, not the id of whatever plan loaded.
+   */
+  fortoPlanId: 2,
   /** Role sent with POST /api/Auth/register for a new customer. */
   customerRole: 'User',
   /** Where the member's JWT is kept in the browser. */

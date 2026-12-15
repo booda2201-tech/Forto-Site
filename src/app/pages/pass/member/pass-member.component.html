@@ -24,7 +24,7 @@
     } @else if (ended()) {
       <div class="fp-alert fp-alert--info member__note member__renew" role="status">
         <span>مدة اشتراكك خلصت. تقدر تبعت طلب اشتراك جديد ويتفعّل في الفرع.</span>
-        <button type="button" class="fp-btn fp-btn-brand" [disabled]="state.applying() || state.planStatus() !== 'ready'" (click)="state.applyNow()">
+        <button type="button" class="fp-btn fp-btn-brand" [disabled]="state.applying()" (click)="state.applyNow()">
           @if (state.applying()) {
             <span class="spinner" aria-hidden="true"></span>
           }

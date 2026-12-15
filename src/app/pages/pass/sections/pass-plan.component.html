@@ -43,7 +43,7 @@
             <button
               type="button"
               class="fp-btn fp-btn-brand w-full"
-              [disabled]="state.applying() || state.planStatus() !== 'ready'"
+              [disabled]="state.applying()"
               [attr.aria-busy]="state.applying()"
               (click)="state.applyNow()"
             >
