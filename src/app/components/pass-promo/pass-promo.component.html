@@ -1,0 +1,70 @@
+<section id="forto-pass" class="promo relative isolate overflow-hidden" aria-labelledby="promo-title">
+  <div class="hazard-bar" aria-hidden="true"></div>
+  <span class="promo__word" aria-hidden="true">FORTO PASS</span>
+
+  <div class="mx-auto grid max-w-6xl items-center gap-14 px-6 py-20 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+    <!-- Copy -->
+    <div class="text-center lg:text-start">
+      <p class="section-kicker justify-center lg:justify-start" data-aos="fade-up"><span>NEW</span> عضوية فورتو السنوية</p>
+
+      <h2 id="promo-title" class="mt-6 t-h2 text-white" data-aos="fade-up" data-aos-delay="50">
+        اشترك مرة واحدة..
+        <span class="text-brand-gradient block">وعربيتك في إيد أمينة طول السنة</span>
+      </h2>
+
+      <p class="mx-auto mt-5 max-w-xl text-base leading-loose text-zinc-400 lg:mx-0" data-aos="fade-up" data-aos-delay="100">
+        <strong class="font-wordmark text-lg tracking-wider text-white" dir="ltr">FORTO PASS</strong>
+        بيجمعلك كل اللي عربيتك محتاجاه في اشتراك سنوي واحد بسعر ثابت — والدفع والتفعيل في الفرع.
+      </p>
+
+      <p class="promo__badge mt-6" data-aos="fade-up" data-aos-delay="120">
+        <span class="promo__dot" aria-hidden="true"></span>
+        عرض الأعضاء المؤسسين — لأول {{ limit }} عربية بس
+      </p>
+
+      <ul class="mt-9 grid gap-3 text-start sm:grid-cols-2">
+        @for (p of perks; track p.icon; let i = $index) {
+          <li class="perk" data-aos="fade-up" [attr.data-aos-delay]="150 + i * 50">
+            <span class="perk__icon" aria-hidden="true">
+              @switch (p.icon) {
+                @case ('wash') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.1a6 6 0 0 0 12 0C18 9.3 12 2.7 12 2.7z" /><path d="M9 14.5a3 3 0 0 0 3 3" /></svg>
+                }
+                @case ('scan') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M7 20h10M12 16v4M7 11l2.5-3 2.5 4 2-2.5 3 1.5" /></svg>
+                }
+                @case ('tag') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+                }
+                @default {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+                }
+              }
+            </span>
+            <span>
+              <strong class="block text-[0.95rem] font-extrabold text-white">{{ p.title }}</strong>
+              <span class="mt-0.5 block text-[0.82rem] leading-relaxed text-zinc-400">{{ p.text }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+
+      <div class="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start" data-aos="fade-up" data-aos-delay="200">
+        <a routerLink="/pass" class="btn-brand" data-cursor="اشترك" (click)="track('details')">
+          اعرف التفاصيل واشترك
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+        </a>
+        <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn-ghost" data-cursor="واتساب" (click)="track('whatsapp')">اسأل على واتساب</a>
+      </div>
+
+      <p class="mt-4 text-xs text-zinc-500" data-aos="fade-up" data-aos-delay="220">من غير دفع أونلاين — بتدفع في الفرع وقت التفعيل.</p>
+    </div>
+
+    <!-- The card -->
+    <a routerLink="/pass" class="promo__card" data-aos="fade-up" data-aos-delay="100" aria-label="اعرف تفاصيل Forto Pass" (click)="track('details')">
+      <span class="promo__ring" aria-hidden="true"></span>
+      <app-pass-card label="ANNUAL" holder="عضو مؤسس" />
+      <span class="promo__tag font-wordmark" aria-hidden="true">FOUNDERS · {{ limit }} CARS</span>
+    </a>
+  </div>
+</section>

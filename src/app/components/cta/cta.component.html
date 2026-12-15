@@ -35,7 +35,8 @@
       </dl>
 
       <div class="cta-actions mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-4 lg:justify-start" data-aos="fade-up" data-aos-delay="200">
-        <a [href]="bookingUrl" target="_blank" rel="noopener noreferrer" class="btn-brand" data-cursor="احجز">احجز موعدك على واتساب</a>
+        <a routerLink="/book" [queryParams]="dept ? { dept } : null" class="btn-brand" data-cursor="احجز">احجز موعدك أونلاين</a>
+        <a [href]="bookingUrl" target="_blank" rel="noopener noreferrer" class="btn-ghost" data-cursor="واتساب">واتساب</a>
         <a [href]="phoneHref" class="btn-ghost">اتصل الآن</a>
       </div>
     </div>

@@ -1,0 +1,81 @@
+.divider {
+  height: 1px;
+  max-width: 72rem;
+  margin-inline: auto;
+  background: linear-gradient(90deg, transparent, rgba(247, 147, 30, 0.35), transparent);
+}
+
+.foot {
+  padding: 2.5rem 0 7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+  @media (min-width: 1024px) {
+    padding-bottom: 2.5rem;
+  }
+}
+
+.foot--member {
+  padding-bottom: 2.5rem;
+}
+
+/* Signed in: the account is loading, or failed to. */
+.account {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: 7rem 1.25rem 3rem;
+  text-align: center;
+}
+
+.account__spin {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-width: 3px;
+}
+
+.account__box {
+  width: min(100%, 32rem);
+  padding: 2rem 1.5rem;
+}
+
+/* Sticky booking bar (phones and tablets only). */
+.dock {
+  position: fixed;
+  z-index: 50;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  transform: translateY(120%);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+
+  &.is-visible {
+    transform: none;
+    pointer-events: auto;
+  }
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.dock__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.6rem 0.6rem 0.6rem;
+  padding-inline-start: 1rem;
+  border-radius: 1.2rem;
+  border: 1px solid rgba(247, 147, 30, 0.28);
+  background: rgba(14, 14, 16, 0.82);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.9);
+}
+
+.dock__btn {
+  min-height: 3rem;
+  padding-inline: 1.15rem;
+  font-size: 0.92rem;
+}

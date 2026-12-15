@@ -14,6 +14,16 @@ export const HOME_SEO = {
     'كار كير (الغسيل والتلميع)، سيرفيس (الميكانيكا)، وبروتكشن (النانو سيراميك والسمكرة والدهان) تحت سقف واحد على الدائري.',
 } as const;
 
+/** Forto Pass landing page. Temporary ad page: kept out of search results. */
+export const PASS_SEO = {
+  title: 'Forto Pass | عضوية فورتو السنوية لعربيتك - عرض الأعضاء المؤسسين',
+  description:
+    'Forto Pass: اشتراك سنوي لعربيتك يشمل غسيل دوري، فحص كمبيوتر وكشف عفشة، وخصومات حصرية على الصيانة والسمكرة والدهان والحماية. عرض المؤسسين لأول 50 عربية.',
+  social: 'غسيل وفحص وخصومات حصرية طول السنة باشتراك واحد. عرض الأعضاء المؤسسين لأول 50 عربية فقط.',
+} as const;
+
+const ROBOTS_DEFAULT = 'index, follow, max-image-preview:large';
+
 /**
  * Keeps the page-specific head tags (description, canonical, Open Graph, Twitter) in step with
  * the route. It runs while the pages are prerendered too, so every static HTML file ships with
@@ -26,12 +36,14 @@ export class SeoService {
 
   /** `path` is the route without #section or ?query ("/", "/car-care"…). */
   apply(path: string): void {
+    const isPass = path === '/pass';
     const dept = departmentBySlug(path.replace(/^\//, ''));
-    const title = dept?.seoTitle ?? HOME_SEO.title;
-    const description = dept?.seoDescription ?? HOME_SEO.description;
-    const social = dept?.seoDescription ?? HOME_SEO.social;
+    const title = isPass ? PASS_SEO.title : (dept?.seoTitle ?? HOME_SEO.title);
+    const description = isPass ? PASS_SEO.description : (dept?.seoDescription ?? HOME_SEO.description);
+    const social = isPass ? PASS_SEO.social : (dept?.seoDescription ?? HOME_SEO.social);
     const url = `${SITE.url}${path === '/' ? '/' : path}`;
 
+    this.meta.updateTag({ name: 'robots', content: isPass ? 'noindex, follow' : ROBOTS_DEFAULT });
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:title', content: title });

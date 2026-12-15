@@ -1,0 +1,357 @@
+<section id="join" class="relative px-5 py-16 sm:px-8 lg:py-24">
+  <div class="mx-auto max-w-6xl">
+    <div class="mx-auto max-w-2xl text-center" fpReveal>
+      @if (state.view() === 'apply') {
+        <p class="fp-kicker">أهلاً {{ state.firstName() }}</p>
+        <h2 class="fp-h2">حسابك جاهز.. <span class="fp-brand-text">قدّم طلب اشتراكك</span></h2>
+        <p class="fp-lead">طلبك بيروح لإدارة الاشتراكات تفعّله، والدفع والاستلام في الفرع.</p>
+      } @else {
+        <p class="fp-kicker">بوابة الأعضاء</p>
+        <h2 class="fp-h2">ثبّت سعر المؤسسين <span class="fp-brand-text">أو تابع اشتراكك</span></h2>
+        <p class="fp-lead">مش هتدفع حاجة دلوقتي — اعمل حسابك وابعت طلبك، وتابع حالته ومزاياك من هنا في أي وقت.</p>
+      }
+    </div>
+
+    <div class="mt-10 grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+      <!-- Live preview of the member's card -->
+      <aside class="preview" fpReveal>
+        <app-pass-card [label]="plan().cardLabel" [holder]="holder()" [float]="false" />
+        <div class="preview__summary">
+          <div>
+            <p class="text-xs font-bold text-zinc-500">الاشتراك</p>
+            <p class="mt-0.5 text-lg font-black text-white">{{ plan().name }}</p>
+          </div>
+          <div class="text-start">
+            <p class="text-xs font-bold text-zinc-500">سعر المؤسسين</p>
+            <p class="mt-0.5 text-lg font-black"><span class="fp-brand-text fp-latin text-2xl">{{ money(plan().price) }}</span> <span class="text-sm text-zinc-400">ج.م / {{ plan().period }}</span></p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="fp-panel fp-brand-edge p-5 sm:p-8" fpReveal style="--d: 100ms">
+        @if (state.view() === 'apply') {
+          <!-- Signed in, no Forto subscription yet -->
+          <div class="apply">
+            <p class="text-sm leading-loose text-zinc-400">
+              هتقدّم على <strong class="text-white">{{ plan().name }}</strong> بسعر
+              <strong class="fp-latin text-white">{{ money(plan().price) }}</strong> ج.م / {{ plan().period }}.
+            </p>
+            <ol class="apply__steps">
+              <li>طلبك بيوصل لإدارة الاشتراكات برقم طلب.</li>
+              <li>تعالى الفرع، ادفع، والاشتراك يتفعّل.</li>
+              <li>تستلم كارتك وتتابع مزاياك من هنا.</li>
+            </ol>
+            @if (state.applyError(); as error) {
+              <p class="fp-alert" role="alert">{{ error }}</p>
+            }
+            <button
+              type="button"
+              class="fp-btn fp-btn-brand w-full text-[1.05rem]"
+              [disabled]="state.applying() || state.planStatus() !== 'ready'"
+              [attr.aria-busy]="state.applying()"
+              (click)="state.applyNow()"
+            >
+              @if (state.applying()) {
+                <span class="spinner" aria-hidden="true"></span>
+                بنبعت طلبك…
+              } @else {
+                تقديم طلب الاشتراك الآن
+              }
+            </button>
+            @if (state.planStatus() === 'unavailable') {
+              <p class="text-center text-xs text-zinc-500">الباقة مش متاحة من السيستم دلوقتي، جرّب كمان شوية.</p>
+            }
+          </div>
+        } @else {
+          <!-- Custom tabs (no <select>) -->
+          <div class="tabs" role="tablist" aria-label="الدخول أو طلب اشتراك">
+            <button
+              type="button"
+              role="tab"
+              id="pass-tab-register"
+              class="tabs__tab"
+              aria-controls="pass-panel-register"
+              [attr.aria-selected]="tab() === 'register'"
+              [attr.tabindex]="tab() === 'register' ? 0 : -1"
+              (click)="selectTab('register')"
+              (keydown)="onTabKey($event)"
+            >
+              طلب اشتراك جديد
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="pass-tab-login"
+              class="tabs__tab"
+              aria-controls="pass-panel-login"
+              [attr.aria-selected]="tab() === 'login'"
+              [attr.tabindex]="tab() === 'login' ? 0 : -1"
+              (click)="selectTab('login')"
+              (keydown)="onTabKey($event)"
+            >
+              تسجيل الدخول
+            </button>
+            <span class="tabs__ink" [class.is-end]="tab() === 'login'" aria-hidden="true"></span>
+          </div>
+
+          @if (state.sessionNotice(); as notice) {
+            <p class="fp-alert fp-alert--info mt-5" role="status">{{ notice }}</p>
+          }
+
+          @if (tab() === 'login') {
+            <form id="pass-panel-login" role="tabpanel" aria-labelledby="pass-tab-login" class="mt-6" [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate [attr.aria-busy]="sending()">
+              <div>
+                <label class="label" for="pass-login-identifier">الإيميل أو رقم الموبايل</label>
+                <input
+                  id="pass-login-identifier"
+                  class="input"
+                  formControlName="identifier"
+                  type="text"
+                  inputmode="email"
+                  autocomplete="username"
+                  enterkeyhint="next"
+                  dir="auto"
+                  placeholder="name@mail.com أو 01X XXXX XXXX"
+                  [class.is-bad]="loginInvalid('identifier')"
+                  [attr.aria-invalid]="loginInvalid('identifier')"
+                />
+                @if (loginInvalid('identifier')) {
+                  <p class="err">اكتب الإيميل أو رقم الموبايل اللي سجّلت بيه.</p>
+                }
+              </div>
+
+              <div class="mt-5">
+                <label class="label" for="pass-login-password">كلمة المرور</label>
+                <div class="relative">
+                  <input
+                    id="pass-login-password"
+                    class="input input--pass"
+                    formControlName="password"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    autocomplete="current-password"
+                    enterkeyhint="go"
+                    dir="ltr"
+                    [class.is-bad]="loginInvalid('password')"
+                    [attr.aria-invalid]="loginInvalid('password')"
+                  />
+                  <button type="button" class="input__eye" [attr.aria-label]="showPassword() ? 'اخفي كلمة المرور' : 'اظهر كلمة المرور'" [attr.aria-pressed]="showPassword()" (click)="showPassword.set(!showPassword())">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                      @if (showPassword()) {
+                        <path d="M4 4l16 16" />
+                      }
+                    </svg>
+                  </button>
+                </div>
+                @if (loginInvalid('password')) {
+                  <p class="err">اكتب كلمة المرور.</p>
+                }
+              </div>
+
+              @if (error(); as message) {
+                <p class="fp-alert mt-5" role="alert">{{ message }}</p>
+              }
+
+              <button type="submit" class="fp-btn fp-btn-brand mt-7 w-full text-[1.05rem]" [disabled]="sending()">
+                @if (sending()) {
+                  <span class="spinner" aria-hidden="true"></span>
+                  بنسجّل دخولك…
+                } @else {
+                  تسجيل الدخول
+                }
+              </button>
+              <p class="mt-4 text-center text-xs text-zinc-500">
+                لسه مش مشترك؟
+                <button type="button" class="font-bold text-[var(--fp-brand)] underline-offset-4 hover:underline" (click)="selectTab('register')">اطلب اشتراكك</button>
+              </p>
+            </form>
+          } @else {
+            <form id="pass-panel-register" role="tabpanel" aria-labelledby="pass-tab-register" class="mt-6" [formGroup]="form" (ngSubmit)="submit()" novalidate [attr.aria-busy]="sending()">
+              <!-- Name -->
+              <div>
+                <label class="label" for="pass-name">الاسم بالكامل</label>
+                <input
+                  id="pass-name"
+                  class="input"
+                  formControlName="name"
+                  type="text"
+                  autocomplete="name"
+                  enterkeyhint="next"
+                  placeholder="اسمك زي ما هيتكتب على الكارت"
+                  [class.is-bad]="invalid('name')"
+                  [attr.aria-invalid]="invalid('name')"
+                  aria-describedby="pass-name-err"
+                />
+                @if (invalid('name')) {
+                  <p class="err" id="pass-name-err">اكتب اسمك (3 حروف على الأقل).</p>
+                }
+              </div>
+
+              <!-- Phone -->
+              <div class="mt-5">
+                <label class="label" for="pass-phone">رقم الموبايل</label>
+                <div class="relative">
+                  <input
+                    id="pass-phone"
+                    class="input input--phone"
+                    formControlName="phone"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    enterkeyhint="next"
+                    dir="ltr"
+                    placeholder="01X XXXX XXXX"
+                    [class.is-bad]="invalid('phone')"
+                    [attr.aria-invalid]="invalid('phone')"
+                    aria-describedby="pass-phone-err"
+                  />
+                  <span class="input__flag" dir="ltr" aria-hidden="true">+20</span>
+                </div>
+                @if (invalid('phone')) {
+                  <p class="err" id="pass-phone-err">
+                    @if (form.controls.phone.hasError('required')) {
+                      محتاجين رقم موبايلك.
+                    } @else {
+                      اكتب رقم موبايل مصري صحيح، مثلاً <span dir="ltr">010 1234 5678</span>
+                    }
+                  </p>
+                }
+              </div>
+
+              <!-- Email + password -->
+              <div class="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-3">
+                <div>
+                  <label class="label" for="pass-email">الإيميل</label>
+                  <input
+                    id="pass-email"
+                    class="input"
+                    formControlName="email"
+                    type="email"
+                    inputmode="email"
+                    autocomplete="email"
+                    enterkeyhint="next"
+                    dir="ltr"
+                    placeholder="name@mail.com"
+                    [class.is-bad]="invalid('email')"
+                    [attr.aria-invalid]="invalid('email')"
+                  />
+                  @if (invalid('email')) {
+                    <p class="err">اكتب إيميل صحيح.</p>
+                  }
+                </div>
+                <div>
+                  <label class="label" for="pass-password">كلمة المرور</label>
+                  <div class="relative">
+                    <input
+                      id="pass-password"
+                      class="input input--pass"
+                      formControlName="password"
+                      [type]="showPassword() ? 'text' : 'password'"
+                      autocomplete="new-password"
+                      enterkeyhint="next"
+                      dir="ltr"
+                      [class.is-bad]="invalid('password')"
+                      [attr.aria-invalid]="invalid('password')"
+                      aria-describedby="pass-password-hint"
+                    />
+                    <button type="button" class="input__eye" [attr.aria-label]="showPassword() ? 'اخفي كلمة المرور' : 'اظهر كلمة المرور'" [attr.aria-pressed]="showPassword()" (click)="showPassword.set(!showPassword())">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                        @if (showPassword()) {
+                          <path d="M4 4l16 16" />
+                        }
+                      </svg>
+                    </button>
+                  </div>
+                  <p class="hint" id="pass-password-hint" [class.err]="invalid('password')">6 حروف على الأقل، ويفضّل فيها حرف كبير وصغير ورقم ورمز.</p>
+                </div>
+              </div>
+
+              <!-- Car (optional) -->
+              <div class="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-3">
+                <div class="relative">
+                  <label class="label" for="pass-brand">ماركة العربية <span class="opt">(اختياري)</span></label>
+                  <div class="relative">
+                    <input
+                      #brandInput
+                      id="pass-brand"
+                      class="input input--combo"
+                      formControlName="brand"
+                      type="text"
+                      role="combobox"
+                      autocomplete="off"
+                      enterkeyhint="next"
+                      placeholder="اختار أو اكتب الماركة"
+                      aria-autocomplete="list"
+                      aria-controls="pass-brand-list"
+                      [attr.aria-expanded]="brandOpen() && brandOptions().length > 0"
+                      [attr.aria-activedescendant]="brandOpen() && brandOptions().length ? 'pass-brand-opt-' + brandActive() : null"
+                      (focus)="openBrands()"
+                      (click)="openBrands()"
+                      (input)="onBrandInput()"
+                      (keydown)="onBrandKey($event)"
+                      (blur)="closeBrands()"
+                    />
+                    @if (form.controls.brand.value) {
+                      <button type="button" class="input__clear" aria-label="امسح الماركة" (mousedown)="$event.preventDefault()" (click)="clearBrand()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                      </button>
+                    } @else {
+                      <span class="input__chev" aria-hidden="true" [class.is-open]="brandOpen()"></span>
+                    }
+                  </div>
+                  <ul id="pass-brand-list" class="combo" role="listbox" aria-label="الماركات" [class.is-open]="brandOpen() && brandOptions().length > 0">
+                    @for (b of brandOptions(); track b.name; let i = $index) {
+                      <li
+                        [id]="'pass-brand-opt-' + i"
+                        role="option"
+                        class="combo__opt"
+                        [class.is-active]="i === brandActive()"
+                        [attr.aria-selected]="form.controls.brand.value === b.name"
+                        (mousedown)="$event.preventDefault()"
+                        (click)="pickBrand(b.name)"
+                        (mouseenter)="brandActive.set(i)"
+                      >
+                        <span class="fp-latin text-[0.95rem] font-bold tracking-wider text-white">{{ b.name }}</span>
+                        <span class="text-xs text-zinc-500">{{ b.ar }}</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+
+                <div>
+                  <label class="label" for="pass-model">الموديل والسنة <span class="opt">(اختياري)</span></label>
+                  <input id="pass-model" class="input" formControlName="model" type="text" autocomplete="off" enterkeyhint="done" placeholder="مثلاً: إلنترا 2022" />
+                </div>
+              </div>
+
+              @if (error(); as message) {
+                <div class="fp-alert mt-6" role="alert">
+                  {{ message }}
+                  @if (accountExists()) {
+                    <button type="button" class="mt-1 block font-extrabold text-[var(--fp-brand-soft)] underline underline-offset-4" (click)="switchToLogin()">عندك حساب؟ سجّل دخولك</button>
+                  }
+                </div>
+              }
+
+              <button type="submit" class="fp-btn fp-btn-brand mt-8 w-full text-[1.05rem]" [disabled]="sending()">
+                @if (sending()) {
+                  <span class="spinner" aria-hidden="true"></span>
+                  بنسجّل طلبك…
+                } @else {
+                  اعمل حسابي وابعت طلب الاشتراك
+                }
+              </button>
+              <p class="mt-4 flex items-center justify-center gap-2 text-center text-xs text-zinc-500">
+                <svg class="h-3.5 w-3.5 text-[var(--fp-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                بياناتك بتروح لنظام اشتراكات فورتو بس. الدفع في الفرع، مفيش دفع أونلاين.
+              </p>
+            </form>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>

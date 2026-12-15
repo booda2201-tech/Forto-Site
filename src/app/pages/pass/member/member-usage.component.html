@@ -1,0 +1,73 @@
+<div class="fp-panel mu">
+  <h2 class="text-xl font-black text-white">سجل الاستهلاك <span class="fp-brand-text">والزيارات</span></h2>
+
+  @if (state.detailsStatus() === 'loading' && !state.details()) {
+    <div class="mu__stats mt-5" aria-hidden="true">
+      @for (i of [0, 1, 2]; track i) {
+        <div class="mu__stat mu__stat--skel"></div>
+      }
+    </div>
+  } @else if (state.details()) {
+    <div class="mu__stats mt-5">
+      <div class="mu__stat">
+        <span>إجمالي الاستخدامات</span>
+        <strong class="fp-latin">{{ totalUses() }}</strong>
+      </div>
+      <div class="mu__stat">
+        <span>عدد الزيارات</span>
+        <strong class="fp-latin">{{ totalVisits() }}</strong>
+      </div>
+      <div class="mu__stat">
+        <span>آخر زيارة</span>
+        <strong class="mu__date">{{ lastVisit() ? formatDate(lastVisit()) : 'لسه' }}</strong>
+      </div>
+    </div>
+
+    @if (records().length) {
+      <table class="mu__table">
+        <caption class="sr-only">كل استخدامات الاشتراك، الأحدث الأول</caption>
+        <thead>
+          <tr>
+            <th scope="col">الخدمة / الميزة</th>
+            <th scope="col">النوع</th>
+            <th scope="col">الفرع</th>
+            <th scope="col">التاريخ</th>
+            <th scope="col">الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of records(); track r.key) {
+            <tr>
+              <td class="mu__name" data-label="الخدمة">
+                {{ r.benefitName }}
+                @if (r.quantity && r.quantity > 1) {
+                  <span class="fp-latin text-xs text-zinc-500">×{{ r.quantity }}</span>
+                }
+              </td>
+              <td data-label="النوع">{{ kindLabel(r.kind) }}</td>
+              <td data-label="الفرع">{{ r.branchName ?? '—' }}</td>
+              <td data-label="التاريخ">{{ formatDate(r.date) }}</td>
+              <td data-label="الحالة">
+                <span class="fp-badge" [class.fp-badge--ok]="r.tone === 'done'" [class.fp-badge--wait]="r.tone === 'pending' || r.tone === 'other'" [class.fp-badge--off]="r.tone === 'cancelled'">{{ r.statusLabel }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="mu__empty">
+        <span class="mu__empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14M6 17l1.5-5h9L18 17M7.5 12 9 7h6l1.5 5" />
+            <circle cx="8" cy="19" r="1.5" />
+            <circle cx="16" cy="19" r="1.5" />
+          </svg>
+        </span>
+        <p class="text-base font-black text-white">لسه ما سجّلتش أي زيارة</p>
+        <p class="mt-1 text-sm leading-loose text-zinc-400">أول ما تستخدم ميزة في الفرع، هتلاقيها هنا بالتاريخ والفرع.</p>
+      </div>
+    }
+  } @else {
+    <p class="mt-4 text-sm text-zinc-500">السجل مش متاح دلوقتي.</p>
+  }
+</div>

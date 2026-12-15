@@ -12,6 +12,7 @@ import { gsap } from 'gsap';
 import { HERO_MASK_PATH, HERO_MASK_VIEWBOX } from '../../core/hero-mask.path';
 import { LoaderService } from '../../core/loader.service';
 import { injectIsBrowser } from '../../core/platform';
+import { RouterLink } from '@angular/router';
 import { SITE, whatsappLink } from '../../core/site.config';
 import { MagneticDirective } from '../../directives/magnetic.directive';
 
@@ -29,7 +30,7 @@ interface WallClip {
 @Component({
   selector: 'app-hero-story',
   standalone: true,
-  imports: [MagneticDirective],
+  imports: [MagneticDirective, RouterLink],
   templateUrl: './hero-story.component.html',
   styleUrl: './hero-story.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

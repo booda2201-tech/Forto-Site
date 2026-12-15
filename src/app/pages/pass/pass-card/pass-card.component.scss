@@ -1,0 +1,242 @@
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+  perspective: 1000px;
+
+  &.is-floating .card {
+    animation: card-float 6s ease-in-out infinite;
+  }
+}
+
+.stage__glow {
+  position: absolute;
+  inset: auto 10% -12% 10%;
+  height: 30%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(247, 147, 30, 0.3), transparent);
+  filter: blur(18px);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.586;
+  border-radius: 1.1rem;
+  padding: clamp(1rem, 4.5vw, 1.4rem);
+  padding-bottom: calc(clamp(1rem, 4.5vw, 1.4rem) + 6px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+  direction: ltr;
+  background: #0d0d0d;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 40px 70px -30px rgba(0, 0, 0, 0.95),
+    0 18px 40px -24px rgba(247, 147, 30, 0.3);
+  will-change: transform;
+  // The tilt directive moves --mx/--my under the pointer.
+  --mx: 70%;
+  --my: 20%;
+}
+
+/* Matte black steel: fine grain, a soft light and a warm corner. */
+.card__metal {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, 0.08), transparent 55%),
+    radial-gradient(80% 70% at 0% 100%, rgba(247, 147, 30, 0.14), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #1a1a1a 0%, #0b0b0b 45%, #151515 100%);
+
+  // Thin orange engraving lines across the card.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(247, 147, 30, 0.04) 22px 23px);
+    mask-image: linear-gradient(90deg, transparent, #000 60%);
+  }
+}
+
+/* Light running across the card + pointer spotlight. */
+.card__glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(18rem circle at var(--mx) var(--my), rgba(255, 255, 255, 0.08), transparent 45%);
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -50% -20%;
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.1) 50%, transparent 60%);
+    transform: translateX(-70%);
+    animation: card-sweep 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+/* Forto's orange band along the bottom edge, ending in a strip of warning tape. */
+.card__stripe {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 6px;
+  background:
+    linear-gradient(90deg, #f7931e 0 72%, transparent 72%),
+    repeating-linear-gradient(-45deg, #f7931e 0 6px, #111 6px 12px);
+}
+
+// The card also sits on the home page, outside `.fp` and its theme.
+.fp-latin {
+  font-family: 'Barlow Condensed', 'Cairo', sans-serif;
+}
+
+.card__top,
+.card__mid,
+.card__bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.card__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.card__logo {
+  width: clamp(1.8rem, 8vw, 2.3rem);
+  height: auto;
+  color: #f7931e;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+
+.card__name {
+  font-size: clamp(1.05rem, 4.6vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fff;
+
+  span {
+    font-weight: 700;
+    color: #f7931e;
+  }
+}
+
+.card__sub {
+  margin-top: 0.3rem;
+  font-size: clamp(0.45rem, 1.9vw, 0.55rem);
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.card__tier {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 147, 30, 0.55);
+  font-size: clamp(0.6rem, 2.6vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+  color: #ffc27a;
+  background: rgba(247, 147, 30, 0.1);
+}
+
+/* Steel EMV chip. */
+.card__chip {
+  position: relative;
+  width: clamp(2.2rem, 10vw, 2.8rem);
+  aspect-ratio: 1.3;
+  border-radius: 0.4rem;
+  background: linear-gradient(135deg, #e4e4e7, #8a8a93 45%, #d4d4d8 70%, #6b6b73);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+
+  i {
+    position: absolute;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+  }
+
+  i:nth-child(1) {
+    inset: 30% -1px;
+    border-inline: 0;
+  }
+
+  i:nth-child(2) {
+    inset: -1px 33%;
+    border-block: 0;
+  }
+
+  i:nth-child(3) {
+    inset: 30% 33%;
+    border-radius: 0.2rem;
+  }
+}
+
+.card__contactless svg {
+  width: clamp(1.2rem, 5vw, 1.5rem);
+  height: auto;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.card__label {
+  font-size: clamp(0.45rem, 1.9vw, 0.55rem);
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.card__holder {
+  margin-top: 0.15rem;
+  max-width: 13rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  font-size: clamp(0.85rem, 3.8vw, 1.05rem);
+  font-weight: 800;
+  color: #fff;
+}
+
+.card__no {
+  margin-top: 0.15rem;
+  font-size: clamp(0.8rem, 3.4vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ffc27a;
+}
+
+@keyframes card-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes card-sweep {
+  0%,
+  50% {
+    transform: translateX(-70%);
+  }
+  100% {
+    transform: translateX(70%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.is-floating .card,
+  .card__glare::after {
+    animation: none;
+  }
+}

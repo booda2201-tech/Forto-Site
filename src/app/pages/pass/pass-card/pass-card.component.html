@@ -1,0 +1,43 @@
+<div class="stage" [class.is-floating]="float()">
+  <div class="card" appTilt role="img" aria-label="كارت عضوية Forto Pass السنوية">
+    <div class="card__metal" aria-hidden="true"></div>
+    <div class="card__glare" aria-hidden="true"></div>
+
+    <div class="card__top">
+      <div class="card__brand">
+        <svg class="card__logo" viewBox="176 148 368 424" aria-hidden="true">
+          <path [attr.d]="logo" fill="currentColor" fill-rule="evenodd" />
+        </svg>
+        <div class="leading-none">
+          <p class="card__name fp-latin">FORTO <span>PASS</span></p>
+          <p class="card__sub fp-latin">CAR CENTER MEMBERSHIP</p>
+        </div>
+      </div>
+      @if (label()) {
+        <span class="card__tier fp-latin">{{ label() }}</span>
+      }
+    </div>
+
+    <div class="card__mid">
+      <span class="card__chip" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="card__contactless" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M8.5 8a6 6 0 0 1 0 8M12 5.5a10 10 0 0 1 0 13M15.5 3a14 14 0 0 1 0 18" />
+        </svg>
+      </span>
+    </div>
+
+    <div class="card__bottom">
+      <div class="min-w-0">
+        <p class="card__label fp-latin">MEMBER</p>
+        <p class="card__holder">{{ holder() || 'اسمك هنا' }}</p>
+      </div>
+      <div class="text-left">
+        <p class="card__label fp-latin">{{ numberLabel() }}</p>
+        <p class="card__no fp-latin">{{ number() }}</p>
+      </div>
+    </div>
+    <div class="card__stripe" aria-hidden="true"></div>
+  </div>
+  <div class="stage__glow" aria-hidden="true"></div>
+</div>

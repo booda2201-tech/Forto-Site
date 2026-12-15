@@ -10,5 +10,11 @@ import { DEPARTMENTS } from './core/departments';
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   ...DEPARTMENTS.map((d): ServerRoute => ({ path: d.slug, renderMode: RenderMode.Prerender })),
+  { path: 'book', renderMode: RenderMode.Client },
+  { path: 'products', renderMode: RenderMode.Client },
+  // Ad traffic lands here: a static page paints before any JavaScript runs, with FALLBACK_PLAN
+  // from pass.data.ts. The browser then loads the plan from Loya and, for a signed-in member,
+  // the member portal (the token lives in localStorage, so the server never sees it).
+  { path: 'pass', renderMode: RenderMode.Prerender },
   { path: '**', renderMode: RenderMode.Client },
 ];

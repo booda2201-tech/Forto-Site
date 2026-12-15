@@ -1,0 +1,75 @@
+<section id="top" class="hero">
+  <div class="hero__beam" aria-hidden="true"></div>
+
+  <div class="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-24 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-24 lg:pt-32">
+    <div class="text-center lg:text-start">
+      <p class="hero__badge hero-in" style="--i: 0">
+        <span class="hero__dot" aria-hidden="true"></span>
+        عرض الأعضاء المؤسسين — لأول {{ limit }} عربية فقط
+      </p>
+
+      <h1 class="hero__title hero-in" style="--i: 1">
+        عضوية سنوية واحدة
+        <span class="fp-brand-text hero__title-brand">وعربيتك في إيد أمينة طول السنة</span>
+      </h1>
+
+      <p class="hero__lead hero-in" style="--i: 2">
+        <strong class="text-white">Forto Pass</strong> بيجمعلك غسيل دوري، فحص كمبيوتر وكشف عفشة، وخصومات حصرية على
+        الصيانة والسمكرة والدهان والحماية — بسعر ثابت تدفعه مرة واحدة في الفرع.
+      </p>
+
+      <div class="hero__ctas hero-in" style="--i: 3">
+        <button type="button" class="fp-btn fp-btn-brand" (click)="state.goTo('plan')">
+          شوف الباقة والسعر
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12l7 7 7-7" />
+          </svg>
+        </button>
+        @if (state.calcStatus() !== 'unavailable') {
+          <button type="button" class="fp-btn fp-btn-ghost" (click)="state.goTo('savings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
+              <path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
+            </svg>
+            احسب توفيرك
+          </button>
+        }
+      </div>
+
+      <ul class="hero__trust hero-in" style="--i: 4">
+        <li>الدفع في الفرع</li>
+        <li>بدون أي التزام دلوقتي</li>
+        <li>الهرم — الطريق الدائري</li>
+      </ul>
+    </div>
+
+    <div class="hero-card">
+      <app-pass-card [label]="state.plan().cardLabel" holder="عضو مؤسس" />
+    </div>
+  </div>
+
+  <!-- What the membership covers -->
+  <ul class="relative z-10 mx-auto grid max-w-6xl grid-cols-2 gap-3 px-5 pb-14 sm:px-8 lg:grid-cols-4 lg:pb-20">
+    @for (p of perks(); track p.icon; let i = $index) {
+      <li class="perk hero-in" [style.--i]="5 + i">
+        <span class="perk__icon" aria-hidden="true">
+          @switch (p.icon) {
+            @case ('wash') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s-6 6.6-6 11.1a6 6 0 0 0 12 0C18 9.3 12 2.7 12 2.7z" /><path d="M9 14.5a3 3 0 0 0 3 3" /></svg>
+            }
+            @case ('scan') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M7 20h10M12 16v4M7 11l2.5-3 2.5 4 2-2.5 3 1.5" /></svg>
+            }
+            @case ('tag') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+            }
+            @default {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+            }
+          }
+        </span>
+        <span>{{ p.label }}</span>
+      </li>
+    }
+  </ul>
+</section>

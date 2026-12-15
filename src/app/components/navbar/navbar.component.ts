@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  HostListener,
   NgZone,
   OnDestroy,
   OnInit,
@@ -14,6 +15,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { DEPARTMENTS } from '../../core/departments';
 import { PageStateService } from '../../core/page-state.service';
 import { injectIsBrowser } from '../../core/platform';
 import { NAV_LINKS, SITE, whatsappLink } from '../../core/site.config';
@@ -42,7 +44,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
     });
   }
 
-  protected readonly links = NAV_LINKS;
+  /** Plain links of the bar; the three departments live together in the "الخدمات" dropdown. */
+  protected readonly links = NAV_LINKS.filter((l) => !DEPARTMENTS.some((d) => d.slug === l.key));
+  protected readonly departments = DEPARTMENTS;
   protected readonly brand = SITE.name;
   protected readonly descriptor = SITE.descriptor;
   protected readonly bookingUrl = whatsappLink();
@@ -61,9 +65,18 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private readonly atContact = signal(false);
 
   /** Which link is lit: the contact link near the end of the page, otherwise the page itself. */
-  protected readonly active = computed(() =>
-    this.atContact() ? 'contact' : this.path() === '/' ? 'home' : this.path().slice(1),
-  );
+  protected readonly active = computed(() => {
+    if (this.atContact()) return 'contact';
+    const key = this.path() === '/' ? 'home' : this.path().slice(1);
+    return DEPARTMENTS.some((d) => d.slug === key) ? 'services' : key;
+  });
+
+  /** The slug of the department page being read, to light its row inside the dropdown. */
+  protected readonly activeDept = computed(() => this.path().slice(1));
+
+  protected readonly servicesOpen = signal(false);
+  /** The "الخدمات" group inside the phone menu. */
+  protected readonly mobileServicesOpen = signal(false);
 
   @ViewChild('progress', { static: true }) private readonly progress!: ElementRef<HTMLElement>;
 
@@ -135,5 +148,29 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
+    this.servicesOpen.set(false);
+  }
+
+  protected toggleServices(): void {
+    this.servicesOpen.update((open) => !open);
+  }
+
+  protected closeServices(): void {
+    this.servicesOpen.set(false);
+  }
+
+  /** Hover opens the dropdown with a mouse; touch and keyboard use the button's click. */
+  protected hoverServices(open: boolean, event: PointerEvent): void {
+    if (event.pointerType === 'mouse') this.servicesOpen.set(open);
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: Event): void {
+    if (this.servicesOpen() && !(event.target as Element).closest('.nav-dd')) this.servicesOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    this.servicesOpen.set(false);
   }
 }

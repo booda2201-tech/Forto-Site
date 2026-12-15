@@ -1,0 +1,693 @@
+:host {
+  display: block;
+}
+
+.book {
+  padding: 7rem 0 5rem;
+  min-height: 70vh;
+
+  @media (min-width: 640px) {
+    padding-top: 8.5rem;
+  }
+}
+
+.book-back {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #a1a1aa;
+  transition: color 0.25s ease;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.book-card {
+  overflow: hidden;
+  scroll-margin-top: 5.5rem;
+}
+
+// Progress -------------------------------------------------------------------------------------
+.book-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  li {
+    position: relative;
+
+    button {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.95rem 0.25rem 0.85rem;
+      color: #71717a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: default;
+
+      @media (min-width: 640px) {
+        flex-direction: row;
+        justify-content: center;
+        gap: 0.6rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    &.is-done button {
+      color: #d4d4d8;
+      cursor: pointer;
+    }
+
+    &.is-current button {
+      color: #fff;
+    }
+
+    &.is-current::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--brand);
+    }
+  }
+
+  &__num {
+    display: grid;
+    width: 1.6rem;
+    height: 1.6rem;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.78rem;
+  }
+
+  .is-current &__num {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #111;
+  }
+
+  .is-done &__num {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+}
+
+.book-body {
+  padding: 1.4rem 1.1rem 0.5rem;
+
+  @media (min-width: 640px) {
+    padding: 2rem 2rem 0.75rem;
+  }
+}
+
+.book-h {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.book-hint {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: #8b8b93;
+}
+
+// Choice buttons (department, day, time, car) -----------------------------------------------------
+%choice {
+  border-radius: 1rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  color: #e4e4e7;
+  text-align: start;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(247, 147, 30, 0.55);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  &.is-on {
+    border-color: var(--brand);
+    background: rgba(247, 147, 30, 0.1);
+    color: #fff;
+  }
+
+  &:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+}
+
+.book-centers {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.book-center {
+  @extend %choice;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.95rem 1.1rem;
+
+  &__brand {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  &__name {
+    font-size: 1.02rem;
+    font-weight: 800;
+  }
+
+  &__sub {
+    font-size: 0.78rem;
+    color: #8b8b93;
+  }
+}
+
+// Services -------------------------------------------------------------------------------------
+.book-services {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-service {
+  @extend %choice;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'box name'
+    'box meta';
+  column-gap: 0.85rem;
+  row-gap: 0.15rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+
+  &__box {
+    grid-area: box;
+    display: grid;
+    width: 1.45rem;
+    height: 1.45rem;
+    place-items: center;
+    border-radius: 0.4rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    color: transparent;
+    transition: all 0.2s ease;
+
+    svg {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+  }
+
+  &.is-on &__box {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #111;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  &__name {
+    grid-area: name;
+    font-weight: 800;
+    font-size: 0.98rem;
+  }
+
+  &__meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    font-size: 0.82rem;
+    color: #8b8b93;
+
+    b {
+      color: var(--brand);
+      font-weight: 800;
+
+      &.is-soft {
+        color: #a1a1aa;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.book-total {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: rgba(247, 147, 30, 0.08);
+  border: 1px solid rgba(247, 147, 30, 0.28);
+  font-weight: 800;
+  color: #fff;
+
+  &__value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    color: var(--brand);
+
+    small {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #a1a1aa;
+    }
+  }
+}
+
+// Time -----------------------------------------------------------------------------------------
+.book-days {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.9rem -1.1rem 0;
+  padding: 0.2rem 1.1rem 0.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+.book-day {
+  @extend %choice;
+  display: flex;
+  flex: 0 0 4.6rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.65rem 0.3rem;
+  scroll-snap-align: start;
+  text-align: center;
+
+  &__w {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #a1a1aa;
+  }
+
+  &__n {
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  &__m {
+    font-size: 0.74rem;
+    color: #8b8b93;
+  }
+
+  &__tag {
+    margin-top: 0.15rem;
+    font-size: 0.68rem;
+    color: #71717a;
+  }
+
+  &.is-on &__w,
+  &.is-on &__m {
+    color: #fff;
+  }
+}
+
+.book-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.book-slot {
+  @extend %choice;
+  padding: 0.7rem 0.3rem;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+// Account + car ------------------------------------------------------------------------------------
+.book-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.25rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.05);
+
+  button {
+    padding: 0.65rem;
+    border-radius: 0.7rem;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #a1a1aa;
+    transition: all 0.2s ease;
+
+    &.is-on {
+      background: var(--brand);
+      color: #111;
+    }
+  }
+}
+
+.book-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.book-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.book-field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  > span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #d4d4d8;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 0.78rem;
+    color: #f87171;
+  }
+
+  input[type='text'],
+  input[type='tel'],
+  input[type='email'],
+  input[type='password'],
+  select {
+    width: 100%;
+    padding: 0.8rem 0.95rem;
+    border-radius: 0.85rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    font: inherit;
+    font-size: 16px; // 16px stops iOS from zooming into the field
+    transition: border-color 0.2s ease;
+
+    &::placeholder {
+      color: #5f5f68;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+  }
+
+  select option {
+    background: #151515;
+  }
+}
+
+.book-radio {
+  display: flex;
+  gap: 0.6rem;
+
+  label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.85rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    font-weight: 700;
+    color: #e4e4e7;
+
+    &:has(input:checked) {
+      border-color: var(--brand);
+      background: rgba(247, 147, 30, 0.1);
+    }
+  }
+
+  input {
+    accent-color: var(--brand);
+  }
+}
+
+.book-error {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.8rem;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: #fca5a5;
+}
+
+.book-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.92rem;
+  color: #d4d4d8;
+
+  b {
+    color: #fff;
+  }
+
+  button {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #a1a1aa;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+}
+
+.book-vehicles {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.book-vehicle {
+  @extend %choice;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+
+  &__name {
+    font-weight: 800;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    font-size: 0.82rem;
+    color: #8b8b93;
+  }
+}
+
+.book-add {
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--brand);
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+// Confirm / done ---------------------------------------------------------------------------------
+.book-summary {
+  display: grid;
+  gap: 0;
+  margin: 0.9rem 0 0;
+
+  > div {
+    display: grid;
+    grid-template-columns: 6.2rem 1fr;
+    gap: 0.8rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  dt {
+    font-size: 0.85rem;
+    color: #8b8b93;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.8;
+
+    b {
+      color: var(--brand);
+    }
+  }
+
+  &__line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+
+.book-done {
+  padding: 2.6rem 1.4rem 2.2rem;
+  text-align: center;
+
+  &__icon {
+    display: inline-grid;
+    width: 4.2rem;
+    height: 4.2rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #111;
+
+    svg {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  .book-summary {
+    max-width: 26rem;
+    margin-inline: auto;
+  }
+}
+
+.book-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 1rem;
+  background: rgba(247, 147, 30, 0.08);
+  border: 1px solid rgba(247, 147, 30, 0.28);
+  color: #e4e4e7;
+  line-height: 1.8;
+
+  strong {
+    color: #fff;
+  }
+}
+
+.book-actions {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 1.3rem;
+
+  @media (min-width: 640px) {
+    padding: 1.2rem 2rem 1.8rem;
+  }
+
+  &__main {
+    flex: 1;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.book-skeleton {
+  display: grid;
+  gap: 0.7rem;
+
+  span {
+    height: 3.4rem;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
+    background-size: 200% 100%;
+    animation: book-shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes book-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-skeleton span {
+    animation: none;
+  }
+}

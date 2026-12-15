@@ -1,0 +1,332 @@
+<section class="book">
+  <div class="mx-auto max-w-3xl px-5 sm:px-6">
+    <a routerLink="/" class="book-back">
+      <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+      الرئيسية
+    </a>
+
+    <p class="section-kicker mt-8">حجز أونلاين</p>
+    <h1 class="t-h2 mt-4 text-white">احجز موعدك في <span class="text-brand-gradient">فورتو</span></h1>
+    <p class="mt-3 text-base leading-loose text-zinc-400">اختار الخدمة والميعاد، واحنا نجهّز العربية.</p>
+
+    <div id="book-card" class="book-card glass-card mt-8">
+      @if (done(); as d) {
+        <!-- Done -->
+        <div class="book-done" role="status">
+          <span class="book-done__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+          <h2 class="mt-5 text-2xl font-extrabold text-white">تم تسجيل حجزك</h2>
+          @if (d.id) {
+            <p class="mt-1 text-sm text-zinc-400">رقم الحجز <span dir="ltr" class="font-bold text-brand-400">#{{ d.id }}</span></p>
+          }
+
+          <dl class="book-summary mt-7 text-start">
+            <div><dt>القسم</dt><dd>{{ d.center }}</dd></div>
+            <div><dt>الخدمات</dt><dd>{{ d.services.join(' ، ') }}</dd></div>
+            <div><dt>الميعاد</dt><dd>{{ formatDate(d.date) }}@if (d.time) { <span> - {{ formatTime(d.time) }}</span> }</dd></div>
+            <div><dt>العربية</dt><dd>{{ d.vehicle }}</dd></div>
+          </dl>
+
+          <p class="mt-6 text-sm leading-loose text-zinc-400">
+            هنكلمك لو احتجنا نأكد أي حاجة. لو عايز تعدّل الحجز كلمنا على
+            <a [href]="phoneHref" class="font-bold text-white" dir="ltr">{{ phone }}</a>.
+          </p>
+
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <button type="button" class="btn-brand" (click)="again()">حجز تاني</button>
+            <a routerLink="/" class="btn-ghost">الرئيسية</a>
+          </div>
+        </div>
+      } @else {
+        <!-- Progress -->
+        <ol class="book-steps" aria-label="خطوات الحجز">
+          @for (label of steps; track label; let i = $index) {
+            <li [class.is-current]="i === step()" [class.is-done]="i < step()">
+              <button type="button" [disabled]="i >= step()" (click)="goTo(i)" [attr.aria-current]="i === step() ? 'step' : null">
+                <span class="book-steps__num" dir="ltr">{{ i + 1 }}</span>
+                <span class="book-steps__label">{{ label }}</span>
+              </button>
+            </li>
+          }
+        </ol>
+
+        <div class="book-body">
+          @switch (step()) {
+            <!-- 1. Service -->
+            @case (0) {
+              @if (loadFailed()) {
+                <div class="book-note" role="alert">
+                  <strong>الحجز أونلاين مش متاح دلوقتي.</strong>
+                  <span>تقدر تحجز على واتساب أو تكلمنا على طول.</span>
+                  <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+                    <a [href]="whatsapp" target="_blank" rel="noopener noreferrer" class="btn-brand">احجز على واتساب</a>
+                    <a [href]="phoneHref" class="btn-ghost" dir="ltr">{{ phone }}</a>
+                  </div>
+                </div>
+              } @else if (!branches()) {
+                <div class="book-skeleton" aria-busy="true" aria-label="جاري التحميل"><span></span><span></span><span></span></div>
+              } @else {
+                <h2 class="book-h">اختار القسم</h2>
+                <div class="book-centers" role="radiogroup" aria-label="القسم">
+                  @for (c of centers(); track c.id) {
+                    <button type="button" role="radio" class="book-center" [class.is-on]="c.id === centerId()" [attr.aria-checked]="c.id === centerId()" (click)="pickCenter(c.id)">
+                      @if (c.dept) { <span class="book-center__brand" dir="ltr">{{ c.dept.brand }}</span> }
+                      <span class="book-center__name">{{ c.dept?.title ?? c.name }}</span>
+                      @if (manyBranches()) { <span class="book-center__sub">{{ c.branchName }}</span> }
+                    </button>
+                  }
+                </div>
+
+                @if (center(); as c) {
+                  <h2 class="book-h mt-8">اختار الخدمة</h2>
+                  <p class="book-hint">تقدر تختار أكتر من خدمة.</p>
+                  <ul class="book-services">
+                    @for (s of c.services; track s.id) {
+                      <li>
+                        <label class="book-service" [class.is-on]="serviceIds().includes(s.id)">
+                          <input type="checkbox" class="sr-only" [checked]="serviceIds().includes(s.id)" (change)="toggleService(s.id)" />
+                          <span class="book-service__box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                          </span>
+                          <span class="book-service__name">{{ s.name }}</span>
+                          <span class="book-service__meta">
+                            @if (s.price != null) { <b>{{ s.price }} ج.م</b> } @else { <b class="is-soft">السعر بيتحدد من المركز</b> }
+                            @if (s.durationMinutes) { <small>{{ formatDuration(s.durationMinutes) }}</small> }
+                          </span>
+                        </label>
+                      </li>
+                    } @empty {
+                      <li class="book-hint">مفيش خدمات متاحة للقسم ده دلوقتي.</li>
+                    }
+                  </ul>
+
+                  @if (chosenServices().length) {
+                    <div class="book-total">
+                      <span>الإجمالي</span>
+                      <span class="book-total__value">
+                        @if (totalPrice() > 0) { {{ totalPrice() }} ج.م }
+                        @if (unpricedCount() > 0) { <small>{{ totalPrice() > 0 ? '+ ' : '' }}السعر بيتحدد من المركز</small> }
+                        @if (totalMinutes() > 0) { <small>{{ formatDuration(totalMinutes()) }}</small> }
+                      </span>
+                    </div>
+                  }
+                }
+              }
+            }
+
+            <!-- 2. Time -->
+            @case (1) {
+              <h2 class="book-h">اختار اليوم</h2>
+              <div class="book-days" role="radiogroup" aria-label="اليوم">
+                @for (day of days(); track day.iso) {
+                  @let st = dayState(day);
+                  <button type="button" role="radio" class="book-day" [class.is-on]="date() === day.iso" [attr.aria-checked]="date() === day.iso" [disabled]="!st.open || st.full || (byDay() && timesLoading())" (click)="pickDate(day.iso)">
+                    <span class="book-day__w">{{ day.weekday }}</span>
+                    <span class="book-day__n" dir="ltr">{{ day.day }}</span>
+                    <span class="book-day__m">{{ day.month }}</span>
+                    @if (st.full) { <span class="book-day__tag">مكتمل</span> } @else if (!st.open && !timesLoading()) { <span class="book-day__tag">أجازة</span> }
+                  </button>
+                }
+              </div>
+
+              @if (timesLoading()) {
+                <div class="book-skeleton mt-6" aria-busy="true" aria-label="جاري تحميل المواعيد"><span></span><span></span><span></span></div>
+              } @else if (timesError()) {
+                <div class="book-note mt-6" role="alert">
+                  <span>{{ timesError() }}</span>
+                  <button type="button" class="btn-ghost mt-3" (click)="retryTimes()">حاول تاني</button>
+                </div>
+              } @else if (!byDay() && date()) {
+                <h2 class="book-h mt-8">اختار الساعة</h2>
+                @if (slots().length) {
+                  <div class="book-slots" role="radiogroup" aria-label="الساعة">
+                    @for (s of slots(); track s.start) {
+                      <button type="button" role="radio" class="book-slot" [class.is-on]="time() === s.start" [attr.aria-checked]="time() === s.start" [disabled]="s.remainingCars <= 0" (click)="pickTime(s.start)">
+                        {{ formatTime(s.start) }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <p class="book-hint">مفيش مواعيد في اليوم ده. جرّب يوم تاني.</p>
+                }
+              } @else if (byDay() && !dayAvailability().length) {
+                <p class="book-hint mt-6">مفيش أيام متاحة دلوقتي. كلمنا نحجزلك.</p>
+              } @else if (byDay()) {
+                <p class="book-hint mt-6">القسم ده بيتحجز باليوم، هنحدد معاك الساعة لما توصل.</p>
+              }
+            }
+
+            <!-- 3. You -->
+            @case (2) {
+              @if (!auth.signedIn()) {
+                <div class="book-tabs" role="tablist">
+                  <button type="button" role="tab" [attr.aria-selected]="authMode() === 'login'" [class.is-on]="authMode() === 'login'" (click)="setAuthMode('login')">عندي حساب</button>
+                  <button type="button" role="tab" [attr.aria-selected]="authMode() === 'register'" [class.is-on]="authMode() === 'register'" (click)="setAuthMode('register')">حساب جديد</button>
+                </div>
+
+                @if (authMode() === 'login') {
+                  <form class="book-form" [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+                    <label class="book-field">
+                      <span>الإيميل أو رقم التليفون</span>
+                      <input type="text" formControlName="identifier" autocomplete="username" dir="ltr" inputmode="email" />
+                    </label>
+                    <label class="book-field">
+                      <span>الباسورد</span>
+                      <input type="password" formControlName="password" autocomplete="current-password" dir="ltr" />
+                    </label>
+                    @if (authError()) { <p class="book-error" role="alert">{{ authError() }}</p> }
+                    <button type="submit" class="btn-brand w-full" [disabled]="authBusy()">{{ authBusy() ? 'ثواني...' : 'دخول' }}</button>
+                  </form>
+                } @else {
+                  <form class="book-form" [formGroup]="registerForm" (ngSubmit)="submitRegister()" novalidate>
+                    <label class="book-field">
+                      <span>الاسم</span>
+                      <input type="text" formControlName="fullName" autocomplete="name" />
+                      @if (registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid) { <em>اكتب اسمك</em> }
+                    </label>
+                    <label class="book-field">
+                      <span>رقم التليفون</span>
+                      <input type="tel" formControlName="phone" autocomplete="tel" dir="ltr" inputmode="tel" placeholder="01XXXXXXXXX" />
+                      @if (registerForm.controls.phone.touched && registerForm.controls.phone.invalid) { <em>اكتب رقم تليفون صحيح</em> }
+                    </label>
+                    <label class="book-field">
+                      <span>الإيميل</span>
+                      <input type="email" formControlName="email" autocomplete="email" dir="ltr" inputmode="email" />
+                      @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) { <em>اكتب إيميل صحيح</em> }
+                    </label>
+                    <fieldset class="book-field">
+                      <span>النوع</span>
+                      <div class="book-radio">
+                        <label><input type="radio" formControlName="gender" value="Male" /> <span>ذكر</span></label>
+                        <label><input type="radio" formControlName="gender" value="Female" /> <span>أنثى</span></label>
+                      </div>
+                    </fieldset>
+                    <label class="book-field">
+                      <span>الباسورد</span>
+                      <input type="password" formControlName="password" autocomplete="new-password" dir="ltr" />
+                      @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) { <em>6 حروف أو أرقام على الأقل</em> }
+                    </label>
+                    @if (authError()) { <p class="book-error" role="alert">{{ authError() }}</p> }
+                    <button type="submit" class="btn-brand w-full" [disabled]="authBusy()">{{ authBusy() ? 'ثواني...' : 'إنشاء الحساب' }}</button>
+                  </form>
+                }
+              } @else {
+                <div class="book-user">
+                  <span>أهلاً <b>{{ auth.user()?.fullName }}</b></span>
+                  <button type="button" (click)="logout()">مش أنا</button>
+                </div>
+
+                <h2 class="book-h mt-6">عربيتك</h2>
+                @if (vehiclesLoading()) {
+                  <div class="book-skeleton" aria-busy="true" aria-label="جاري التحميل"><span></span><span></span></div>
+                } @else {
+                  @if (vehicles().length) {
+                    <div class="book-vehicles" role="radiogroup" aria-label="العربية">
+                      @for (v of vehicles(); track v.id) {
+                        <button type="button" role="radio" class="book-vehicle" [class.is-on]="v.id === vehicleId()" [attr.aria-checked]="v.id === vehicleId()" (click)="pickVehicle(v.id)">
+                          <span class="book-vehicle__name">{{ v.brandModel }}</span>
+                          <span class="book-vehicle__meta">
+                            @if (v.manufactureYear) { <span dir="ltr">{{ v.manufactureYear }}</span> }
+                            @if (v.color) { <span>{{ v.color }}</span> }
+                            @if (v.plateNumber) { <span>{{ v.plateNumber }}</span> }
+                          </span>
+                        </button>
+                      }
+                    </div>
+                  }
+
+                  @if (addingVehicle()) {
+                    <form class="book-form" [class.mt-5]="vehicles().length" [formGroup]="vehicleForm" (ngSubmit)="submitVehicle()" novalidate>
+                      <label class="book-field">
+                        <span>الماركة والموديل</span>
+                        <input type="text" formControlName="brandModel" placeholder="مثال: تويوتا كورولا" />
+                        @if (vehicleForm.controls.brandModel.touched && vehicleForm.controls.brandModel.invalid) { <em>اكتب ماركة وموديل العربية</em> }
+                      </label>
+                      <div class="book-row">
+                        <label class="book-field">
+                          <span>سنة الصنع</span>
+                          <input type="text" formControlName="manufactureYear" inputmode="numeric" dir="ltr" placeholder="2020" maxlength="4" />
+                        </label>
+                        <label class="book-field">
+                          <span>اللون</span>
+                          <input type="text" formControlName="color" />
+                        </label>
+                      </div>
+                      <div class="book-row">
+                        <label class="book-field">
+                          <span>رقم اللوحة</span>
+                          <input type="text" formControlName="plateNumber" />
+                        </label>
+                        <label class="book-field">
+                          <span>نوع العربية</span>
+                          <select formControlName="vehicleTypeId">
+                            <option value="">اختار</option>
+                            @for (t of vehicleTypes(); track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+                          </select>
+                        </label>
+                      </div>
+                      @if (vehicleError()) { <p class="book-error" role="alert">{{ vehicleError() }}</p> }
+                      <div class="flex gap-3">
+                        <button type="submit" class="btn-brand flex-1" [disabled]="vehicleBusy()">{{ vehicleBusy() ? 'ثواني...' : 'حفظ العربية' }}</button>
+                        @if (vehicles().length) { <button type="button" class="btn-ghost" (click)="addingVehicle.set(false)">إلغاء</button> }
+                      </div>
+                    </form>
+                  } @else {
+                    <button type="button" class="book-add" (click)="startAddingVehicle()">+ إضافة عربية تانية</button>
+                  }
+                }
+              }
+            }
+
+            <!-- 4. Confirm -->
+            @case (3) {
+              <h2 class="book-h">راجع حجزك</h2>
+              <dl class="book-summary">
+                <div><dt>القسم</dt><dd>{{ center()?.dept?.title ?? center()?.name }}</dd></div>
+                <div>
+                  <dt>الخدمات</dt>
+                  <dd>
+                    @for (s of chosenServices(); track s.id) {
+                      <span class="book-summary__line"><span>{{ s.name }}</span>@if (s.price != null) { <b>{{ s.price }} ج.م</b> }</span>
+                    }
+                  </dd>
+                </div>
+                @if (totalPrice() > 0 || unpricedCount() > 0) {
+                  <div>
+                    <dt>الإجمالي</dt>
+                    <dd>
+                      @if (totalPrice() > 0) { <b>{{ totalPrice() }} ج.م</b> }
+                      @if (unpricedCount() > 0) { <small class="block text-zinc-400">{{ totalPrice() > 0 ? '+ ' : '' }}السعر بيتحدد من المركز</small> }
+                    </dd>
+                  </div>
+                }
+                @if (date(); as d) { <div><dt>الميعاد</dt><dd>{{ formatDate(d) }}@if (time(); as t) { <span> - {{ formatTime(t) }}</span> }</dd></div> }
+                <div><dt>العربية</dt><dd>{{ vehicle()?.brandModel }}</dd></div>
+                <div><dt>الاسم</dt><dd>{{ auth.user()?.fullName }}</dd></div>
+              </dl>
+
+              @if (submitError()) { <p class="book-error mt-5" role="alert">{{ submitError() }}</p> }
+            }
+          }
+        </div>
+
+        @if (!loadFailed()) {
+          <div class="book-actions">
+            @if (step() > 0) { <button type="button" class="btn-ghost" (click)="back()">رجوع</button> }
+            @if (step() < 3) {
+              <button type="button" class="btn-brand book-actions__main" [disabled]="!canContinue()" (click)="next()">التالي</button>
+            } @else {
+              <button type="button" class="btn-brand book-actions__main" [disabled]="submitting()" (click)="confirm()">{{ submitting() ? 'جاري الحجز...' : 'تأكيد الحجز' }}</button>
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <p class="mt-6 text-center text-sm text-zinc-500">
+      محتاج مساعدة؟
+      <a [href]="whatsapp" target="_blank" rel="noopener noreferrer" class="font-bold text-zinc-300 underline-offset-4 hover:underline">كلمنا على واتساب</a>
+    </p>
+  </div>
+</section>

@@ -9,6 +9,8 @@ import {
   signal,
 } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 import { departmentBySlug } from '../../core/departments';
 import { injectIsBrowser } from '../../core/platform';
 import { PageStateService } from '../../core/page-state.service';
@@ -22,6 +24,7 @@ import { SITE, whatsappLink } from '../../core/site.config';
 @Component({
   selector: 'app-booking-dock',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './booking-dock.component.html',
   styleUrl: './booking-dock.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,8 +39,13 @@ export class BookingDockComponent implements OnInit, OnDestroy {
   /** The department of the page being read, if any: the booking message then names it. */
   private readonly dept = computed(() => departmentBySlug(this.pageState.path().replace(/^\//, '')));
 
+  /** WhatsApp stays one tap away; the main button opens online booking. */
   protected readonly bookUrl = computed(() => this.dept()?.bookingUrl ?? whatsappLink());
-  protected readonly subtitle = computed(() => this.dept()?.title ?? 'على واتساب');
+  protected readonly bookQuery = computed(() => (this.dept() ? { dept: this.dept()!.slug } : null));
+  protected readonly subtitle = computed(() => this.dept()?.title ?? 'أونلاين في دقيقة');
+
+  /** The booking page is the booking: the bar has nothing to add there. */
+  protected readonly shown = computed(() => this.visible() && this.pageState.path() !== '/book');
 
   protected readonly phoneHref = SITE.phoneHref;
   protected readonly mapsUrl = SITE.mapsUrl;

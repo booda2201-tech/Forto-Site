@@ -17,9 +17,9 @@
     <p class="dh-in mt-6 max-w-xl text-lg leading-loose text-zinc-200">{{ dept.tagline }}</p>
 
     <div class="dept-actions dh-in mt-9">
-      <a [href]="dept.bookingUrl" target="_blank" rel="noopener noreferrer" class="btn-brand" data-cursor="احجز">
-        <span class="sm:hidden">احجز على واتساب</span>
-        <span class="hidden sm:inline">احجز موعدك على واتساب</span>
+      <a routerLink="/book" [queryParams]="{ dept: dept.slug }" class="btn-brand" data-cursor="احجز">
+        <span class="sm:hidden">احجز موعدك</span>
+        <span class="hidden sm:inline">احجز موعدك أونلاين</span>
       </a>
       <a [href]="phoneHref" class="btn-ghost" dir="ltr">{{ phone }}</a>
     </div>
@@ -150,4 +150,4 @@
   </div>
 </section>
 
-<app-cta [bookingUrl]="dept.bookingUrl" />
+<app-cta [bookingUrl]="dept.bookingUrl" [dept]="dept.slug" />

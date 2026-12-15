@@ -1,0 +1,155 @@
+.steps {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  counter-reset: step;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+
+    // An orange thread running through the steps.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 3.1rem;
+      inset-inline: 8%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(247, 147, 30, 0.5), transparent);
+    }
+  }
+}
+
+.step {
+  padding: 1.5rem 1.4rem;
+  overflow: hidden;
+
+  @media (min-width: 1024px) {
+    padding: 1.8rem;
+  }
+}
+
+.step__no {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #111;
+  background: var(--fp-brand);
+  box-shadow: 0 12px 26px -12px rgba(247, 147, 30, 0.7);
+}
+
+.step__title {
+  margin-top: 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.step__text {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.85;
+  color: var(--fp-muted);
+}
+
+/* Accordion: the answer opens by animating its grid row from 0fr to 1fr. */
+.qa {
+  border-radius: 1.1rem;
+  border: 1px solid var(--fp-line);
+  background: rgba(255, 255, 255, 0.03);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+
+  &.is-open {
+    border-color: rgba(247, 147, 30, 0.4);
+    background: rgba(247, 147, 30, 0.05);
+  }
+}
+
+.qa__q {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  min-height: 3.5rem;
+  text-align: start;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qa__icon {
+  position: relative;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 147, 30, 0.4);
+  transition:
+    transform 0.4s var(--fp-ease),
+    background-color 0.3s ease;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.7rem;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--fp-brand);
+    translate: -50% -50%;
+    transition:
+      transform 0.4s var(--fp-ease),
+      background-color 0.3s ease;
+  }
+
+  &::after {
+    transform: rotate(90deg);
+  }
+
+  .is-open & {
+    transform: rotate(180deg);
+    background: var(--fp-brand);
+
+    &::before,
+    &::after {
+      background: #111;
+    }
+
+    &::after {
+      transform: rotate(0deg);
+    }
+  }
+}
+
+.qa__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--fp-ease);
+
+  p {
+    padding: 0 1.2rem 1.2rem;
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: #b4b4bb;
+  }
+
+  .is-open & {
+    grid-template-rows: 1fr;
+  }
+}

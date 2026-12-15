@@ -1,0 +1,53 @@
+<section id="how" class="relative px-5 py-16 sm:px-8 lg:py-24">
+  <div class="mx-auto max-w-6xl">
+    <div class="mx-auto max-w-2xl text-center" fpReveal>
+      <p class="fp-kicker">إزاي بتشتغل</p>
+      <h2 class="fp-h2"><span class="fp-latin">{{ steps.length }}</span> خطوات <span class="fp-brand-text">وعضويتك شغالة</span></h2>
+    </div>
+
+    <ol class="steps mt-12">
+      @for (s of steps; track s.title; let i = $index) {
+        <li class="step fp-panel" fpReveal [style.--d]="i * 120 + 'ms'">
+          <span class="step__no fp-latin" aria-hidden="true">0{{ i + 1 }}</span>
+          <h3 class="step__title">{{ s.title }}</h3>
+          <p class="step__text">{{ s.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section id="faq" class="relative px-5 pb-16 sm:px-8 lg:pb-24">
+  <div class="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+    <div class="text-center lg:text-start" fpReveal>
+      <p class="fp-kicker">أسئلة شائعة</p>
+      <h2 class="fp-h2">قبل ما <span class="fp-brand-text">تشترك</span></h2>
+      <p class="fp-lead">لو عندك أي سؤال تاني، ابعتلنا على واتساب وهنرد عليك على طول.</p>
+    </div>
+
+    <div class="grid gap-3" fpReveal style="--d: 100ms">
+      @for (item of faq; track item.q; let i = $index) {
+        <div class="qa" [class.is-open]="open() === i">
+          <h3>
+            <button
+              type="button"
+              class="qa__q"
+              [id]="'faq-q-' + i"
+              [attr.aria-expanded]="open() === i"
+              [attr.aria-controls]="'faq-a-' + i"
+              (click)="toggle(i)"
+            >
+              <span>{{ item.q }}</span>
+              <span class="qa__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="qa__a" [id]="'faq-a-' + i" role="region" [attr.aria-labelledby]="'faq-q-' + i" [attr.inert]="open() === i ? null : ''">
+            <div class="overflow-hidden">
+              <p>{{ item.a }}</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

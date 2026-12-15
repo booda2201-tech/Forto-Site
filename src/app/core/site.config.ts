@@ -44,6 +44,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { label: 'الغسيل والتلميع', key: 'car-care', route: '/car-care' },
   { label: 'الميكانيكا والصيانة', key: 'service', route: '/service' },
   { label: 'السمكرة والحماية', key: 'protection', route: '/protection' },
+  { label: 'المنتجات', key: 'products', route: '/products' },
   { label: 'العنوان والتواصل', key: 'contact', fragment: 'contact' },
 ];
 

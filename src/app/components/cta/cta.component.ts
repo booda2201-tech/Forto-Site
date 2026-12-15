@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -22,6 +23,7 @@ gsap.registerPlugin(ScrollTrigger);
 @Component({
   selector: 'app-cta',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './cta.component.html',
   styleUrl: './cta.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +38,8 @@ export class CtaComponent implements AfterViewInit, OnDestroy {
 
   /** WhatsApp link; department pages pass one that names the department. */
   @Input() bookingUrl = whatsappLink();
+  /** Department slug: online booking then opens with that department already chosen. */
+  @Input() dept: string | null = null;
   protected readonly phone = SITE.phoneDisplay;
   protected readonly phoneHref = SITE.phoneHref;
   protected readonly address = SITE.address;

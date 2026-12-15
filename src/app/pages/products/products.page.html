@@ -1,0 +1,135 @@
+<section class="shop">
+  <div class="shop-glow" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-6xl px-5 sm:px-6 min-[1280px]:max-w-[82rem]">
+    <!-- Header -->
+    <header class="shop-head">
+      <a routerLink="/" class="shop-back">
+        <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+        الرئيسية
+      </a>
+
+      <p class="section-kicker mt-8">المتجر</p>
+      <h1 class="t-h2 mt-4 text-white">منتجات <span class="text-brand-gradient">فورتو</span></h1>
+      <p class="mt-4 max-w-xl text-base leading-loose text-zinc-400">إكسسوارات ومستلزمات مختارة لعربيتك. اطلب أي منتج على واتساب واستلمه من المركز.</p>
+
+      @if (products()) {
+        <ul class="shop-stats">
+          <li><b dir="ltr">{{ products()!.length }}</b><span>منتج</span></li>
+          <li><b dir="ltr">{{ availableCount() }}</b><span>متاح الآن</span></li>
+          <li><b>الهرم</b><span>الاستلام من المركز</span></li>
+        </ul>
+      }
+    </header>
+
+    @if (loadError()) {
+      <div class="shop-note mt-10" role="alert">
+        <strong>{{ loadError() }}</strong>
+        <span>تقدر تسأل عن المنتجات على واتساب أو تكلمنا على طول.</span>
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+          <button type="button" class="btn-brand" (click)="load()">حاول تاني</button>
+          <a [href]="whatsapp" target="_blank" rel="noopener noreferrer" class="btn-ghost">اسأل على واتساب</a>
+        </div>
+      </div>
+    } @else if (!products()) {
+      <ul class="shop-grid mt-10" aria-busy="true" aria-label="جاري تحميل المنتجات">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <li class="shop-card shop-card--skeleton" aria-hidden="true">
+            <span class="shop-card__media"></span>
+            <span class="shop-skel shop-skel--title"></span>
+            <span class="shop-skel"></span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <!-- Tools -->
+      <div class="shop-bar">
+        <label class="shop-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <span class="sr-only">ابحث في المنتجات</span>
+          <input type="search" placeholder="ابحث عن منتج..." [value]="query()" (input)="setQuery($any($event.target).value)" />
+        </label>
+
+        <div class="shop-tabs" role="tablist" aria-label="عرض المنتجات">
+          <button type="button" role="tab" [class.is-on]="filter() === 'all'" [attr.aria-selected]="filter() === 'all'" (click)="filter.set('all')">
+            الكل <span dir="ltr">{{ products()!.length }}</span>
+          </button>
+          <button type="button" role="tab" [class.is-on]="filter() === 'available'" [attr.aria-selected]="filter() === 'available'" (click)="filter.set('available')">
+            المتاح <span dir="ltr">{{ availableCount() }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Products -->
+      <ul class="shop-grid">
+        @for (p of shown(); track p.id) {
+          <li class="shop-card" [class.is-out]="!p.isAvailable">
+            <div class="shop-card__media">
+              @if (image(p); as src) {
+                <img [src]="src" [alt]="p.name" loading="lazy" (error)="imageFailed(p.id)" />
+              } @else {
+                <span class="shop-card__art" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+                    <path d="m3 8 9 5 9-5M12 13v8" />
+                  </svg>
+                </span>
+              }
+              <span class="shop-card__badge" [class.is-out]="!p.isAvailable">
+                <i aria-hidden="true"></i>{{ p.isAvailable ? 'متاح' : 'غير متوفر حالياً' }}
+              </span>
+            </div>
+
+            <div class="shop-card__body">
+              <h2 class="shop-card__name">{{ p.name }}</h2>
+              <p class="shop-card__desc">{{ p.description || 'منتج من فورتو لعربيتك.' }}</p>
+
+              <div class="shop-card__foot">
+                <div class="shop-card__priceBox">
+                  <small>السعر</small>
+                  @if (p.price != null) {
+                    <span class="shop-card__price">{{ formatPrice(p.price) }}</span>
+                  } @else {
+                    <span class="shop-card__price is-soft">عند الطلب</span>
+                  }
+                </div>
+
+                @if (p.isAvailable) {
+                  <a [href]="orderLink(p)" target="_blank" rel="noopener noreferrer" class="shop-card__cta" (click)="trackOrder(p)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 21l1.65-4.9A8.5 8.5 0 1 1 8 19.4z" />
+                    </svg>
+                    اطلب
+                  </a>
+                } @else {
+                  <a [href]="askLink(p)" target="_blank" rel="noopener noreferrer" class="shop-card__cta is-ghost" (click)="trackOrder(p)">اسأل عن توفره</a>
+                }
+              </div>
+            </div>
+          </li>
+        } @empty {
+          <li class="shop-empty">
+            @if (products()!.length) {
+              <p>مفيش منتجات بالاسم ده.</p>
+              <button type="button" (click)="setQuery(''); filter.set('all')">اعرض كل المنتجات</button>
+            } @else {
+              <p>مفيش منتجات دلوقتي. تابعنا، هنضيف قريب.</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <!-- Help banner -->
+    <aside class="shop-help glass-card">
+      <div>
+        <h2>مش لاقي اللي بتدور عليه؟</h2>
+        <p>قولنا محتاج إيه وهنوفرهولك أو نرشحلك الأنسب لعربيتك.</p>
+      </div>
+      <div class="shop-help__actions">
+        <a [href]="whatsapp" target="_blank" rel="noopener noreferrer" class="btn-brand">اسألنا على واتساب</a>
+        <a [href]="phoneHref" class="btn-ghost" dir="ltr">{{ phone }}</a>
+      </div>
+    </aside>
+  </div>
+</section>

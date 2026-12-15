@@ -19,7 +19,7 @@
 
     <!-- Desktop links -->
     <ul class="nav-links">
-      @for (link of links; track link.key) {
+      @for (link of links; track link.key; let first = $first) {
         <li>
           <a
             [routerLink]="link.route ?? path()"
@@ -31,6 +31,51 @@
             {{ link.label }}
           </a>
         </li>
+
+        @if (first) {
+          <!-- Services dropdown: the three departments -->
+          <li class="nav-dd" (pointerenter)="hoverServices(true, $event)" (pointerleave)="hoverServices(false, $event)">
+            <button
+              type="button"
+              class="nav-link nav-dd__btn"
+              [class.is-active]="active() === 'services'"
+              [class.is-open]="servicesOpen()"
+              [attr.aria-expanded]="servicesOpen()"
+              aria-haspopup="true"
+              aria-controls="services-menu"
+              (click)="toggleServices()"
+            >
+              الخدمات
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+
+            <div id="services-menu" class="nav-dd__panel" [class.is-open]="servicesOpen()" [attr.aria-hidden]="!servicesOpen()">
+              <ul>
+                @for (dept of departments; track dept.slug) {
+                  <li>
+                    <a
+                      [routerLink]="['/', dept.slug]"
+                      class="nav-dd__item"
+                      [class.is-active]="activeDept() === dept.slug"
+                      [attr.tabindex]="servicesOpen() ? null : -1"
+                      (click)="closeServices()"
+                    >
+                      <span class="nav-dd__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          @for (d of dept.paths; track d) { <path [attr.d]="d" /> }
+                        </svg>
+                      </span>
+                      <span class="nav-dd__text">
+                        <b>{{ dept.title }}</b>
+                        <small dir="ltr">{{ dept.brand }}</small>
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
       }
     </ul>
 
@@ -42,7 +87,7 @@
         </svg>
         <span dir="ltr">{{ phone }}</span>
       </a>
-      <a [href]="bookingUrl" target="_blank" rel="noopener noreferrer" class="btn-brand btn-sm nav-cta">
+      <a routerLink="/book" class="btn-brand btn-sm nav-cta">
         احجز موعدك الآن
       </a>
     </div>
@@ -67,7 +112,7 @@
   @if (menuOpen()) {
     <div id="mobile-menu" class="mobile-menu mx-auto mt-2 max-w-6xl rounded-2xl p-3">
       <ul class="flex flex-col">
-        @for (link of links; track link.key; let i = $index) {
+        @for (link of links; track link.key; let i = $index; let first = $first) {
           <li>
             <a
               [routerLink]="link.route ?? path()"
@@ -77,16 +122,46 @@
               [class.is-active]="active() === link.key"
               [style.animation-delay.ms]="i * 45"
             >
-              <span class="mobile-link-num" aria-hidden="true">0{{ i + 1 }}</span>
+              <span class="mobile-link-num" aria-hidden="true">0{{ first ? 1 : i + 2 }}</span>
               {{ link.label }}
             </a>
           </li>
+
+          @if (first) {
+            <li>
+              <button
+                type="button"
+                class="mobile-link mobile-link--group"
+                [class.is-active]="active() === 'services'"
+                [attr.aria-expanded]="mobileServicesOpen()"
+                aria-controls="mobile-services"
+                [style.animation-delay.ms]="45"
+                (click)="mobileServicesOpen.set(!mobileServicesOpen())"
+              >
+                <span class="mobile-link-num" aria-hidden="true">02</span>
+                الخدمات
+                <svg class="mobile-chev" [class.is-open]="mobileServicesOpen()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              @if (mobileServicesOpen()) {
+                <ul id="mobile-services" class="mobile-sub">
+                  @for (dept of departments; track dept.slug) {
+                    <li>
+                      <a [routerLink]="['/', dept.slug]" class="mobile-sub__link" [class.is-active]="activeDept() === dept.slug" (click)="closeMenu()">
+                        {{ dept.title }}
+                        <small dir="ltr">{{ dept.brand }}</small>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
         }
       </ul>
       <div class="mt-3 grid grid-cols-2 gap-2">
         <a [href]="phoneHref" class="btn-ghost !px-3 !py-3 text-sm" (click)="closeMenu()">اتصل بنا</a>
-        <a [href]="bookingUrl" target="_blank" rel="noopener noreferrer" class="btn-brand !px-3 !py-3 text-sm" (click)="closeMenu()">
-          احجز واتساب
+        <a routerLink="/book" class="btn-brand !px-3 !py-3 text-sm" (click)="closeMenu()">
+          احجز موعدك
         </a>
       </div>
     </div>

@@ -1,0 +1,349 @@
+/*
+ * Forto Pass landing page: shared look, on Forto's own identity (styles.scss): ink black,
+ * graphite steel panels, flat brand orange, Barlow Condensed for Latin lettering.
+ * Loaded globally (angular.json) so every section component can use it; all of it is scoped
+ * under `.fp`, the root of the page, so nothing here reaches the rest of the site.
+ */
+
+.fp {
+  --fp-bg: #0a0a0a;
+  --fp-surface: #121212;
+  --fp-line: rgba(255, 255, 255, 0.09);
+  // The logo is a flat colour, so the brand is flat orange: no metallic gradients.
+  --fp-brand: #f7931e;
+  --fp-brand-soft: #ffc27a;
+  --fp-brand-deep: #b45a0e;
+  --fp-text: #e7e5e4;
+  --fp-muted: #a1a1aa;
+  --fp-radius: 1.5rem;
+  --fp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--fp-text);
+  background-color: var(--fp-bg);
+  // Workshop floor: a faint steel grid under a warm light from the brand corner.
+  background-image:
+    radial-gradient(60rem 34rem at 85% -10%, rgba(247, 147, 30, 0.11), transparent 60%),
+    radial-gradient(36rem 28rem at 0% 35%, rgba(247, 147, 30, 0.04), transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    64px 64px,
+    64px 64px;
+
+  section[id] {
+    scroll-margin-top: 1rem;
+  }
+
+  ::selection {
+    background: rgba(247, 147, 30, 0.35);
+  }
+
+  :focus-visible {
+    outline-color: var(--fp-brand);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /*  Type                                                            */
+  /* ---------------------------------------------------------------- */
+  .fp-brand-text {
+    color: var(--fp-brand);
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .fp-latin {
+    font-family: 'Barlow Condensed', 'Cairo', sans-serif;
+    letter-spacing: 0.08em;
+  }
+
+  /** Same voice as the site's `.section-kicker`. */
+  .fp-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--fp-brand-soft);
+
+    &::after {
+      content: '';
+      width: 3rem;
+      height: 1px;
+      background: linear-gradient(-90deg, var(--fp-brand), transparent);
+    }
+  }
+
+  .fp-h2 {
+    margin-top: 0.9rem;
+    font-size: clamp(1.6rem, 5.4vw, 2.6rem);
+    font-weight: 900;
+    line-height: 1.35;
+    color: #fff;
+  }
+
+  .fp-lead {
+    margin-top: 0.9rem;
+    font-size: 0.98rem;
+    line-height: 1.9;
+    color: var(--fp-muted);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /*  Surfaces                                                        */
+  /* ---------------------------------------------------------------- */
+  /** Solid graphite panel, like the site's `.glass-card`: workshop steel, not frosted glass. */
+  .fp-panel {
+    position: relative;
+    border-radius: var(--fp-radius);
+    border: 1px solid var(--fp-line);
+    background: var(--fp-surface);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 24px 50px -28px rgba(0, 0, 0, 0.9);
+  }
+
+  /** An orange hairline, strongest at the top, drawn with a mask so it follows the corners. */
+  .fp-brand-edge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg, var(--fp-brand), rgba(247, 147, 30, 0.14) 55%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /*  Buttons (the site's .btn-brand / .btn-ghost)                    */
+  /* ---------------------------------------------------------------- */
+  .fp-btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding: 0.85rem 1.6rem;
+    border-radius: 0.9rem;
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.3s var(--fp-ease),
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+
+    svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      flex: none;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.7;
+    }
+  }
+
+  .fp-btn-brand {
+    overflow: hidden;
+    color: #111;
+    background-color: var(--fp-brand);
+
+    // A white slab slides in from the side on hover.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: #fff;
+      transform: translateX(101%);
+      transition: transform 0.35s cubic-bezier(0.7, 0, 0.2, 1);
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+
+        &::before {
+          transform: translateX(0);
+        }
+      }
+    }
+  }
+
+  .fp-btn-ghost {
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--fp-brand);
+        color: var(--fp-brand);
+        transform: translateY(-2px);
+      }
+    }
+  }
+
+  /** Workshop warning tape, as on the site. */
+  .fp-hazard {
+    height: 6px;
+    background: repeating-linear-gradient(-45deg, var(--fp-brand) 0 14px, #111 14px 28px);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /*  Shared bits: spinner, status badges, alerts, member panels      */
+  /* ---------------------------------------------------------------- */
+  .spinner {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    border-radius: 50%;
+    border: 2.5px solid rgba(17, 17, 17, 0.25);
+    border-top-color: #111;
+    animation: fp-spin 0.75s linear infinite;
+  }
+
+  .spinner--light {
+    border-color: rgba(255, 255, 255, 0.2);
+    border-top-color: var(--fp-brand);
+  }
+
+  .fp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    white-space: nowrap;
+    border: 1px solid currentColor;
+
+    &::before {
+      content: '';
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+
+  .fp-badge--ok {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.08);
+  }
+
+  .fp-badge--wait {
+    color: var(--fp-brand);
+    background: rgba(247, 147, 30, 0.08);
+  }
+
+  // Yellow, so a suspended membership doesn't read as the brand orange.
+  .fp-badge--warn {
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.08);
+  }
+
+  .fp-badge--off {
+    color: #a1a1aa;
+    background: rgba(161, 161, 170, 0.08);
+  }
+
+  .fp-alert {
+    padding: 0.75rem 1rem;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.08);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.75;
+    color: #fca5a5;
+  }
+
+  .fp-alert--info {
+    border-color: rgba(247, 147, 30, 0.3);
+    background: rgba(247, 147, 30, 0.06);
+    color: var(--fp-brand-soft);
+  }
+
+  .fp-progress {
+    height: 0.45rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+
+    > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--fp-brand);
+      transition: width 0.8s var(--fp-ease);
+    }
+  }
+
+  .fp-wa {
+    color: #fff;
+    background: #1fa855;
+    border: 0;
+
+    &::before {
+      content: none;
+    }
+
+    &:hover {
+      background: #22b35b;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /*  Scroll reveal (RevealDirective)                                 */
+  /* ---------------------------------------------------------------- */
+  &.fp-js .fp-reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.9s var(--fp-ease),
+      transform 0.9s var(--fp-ease);
+    transition-delay: var(--d, 0ms);
+
+    &.is-in {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@keyframes fp-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp.fp-js .fp-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

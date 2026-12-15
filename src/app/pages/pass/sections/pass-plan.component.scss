@@ -1,0 +1,198 @@
+.plan {
+  display: grid;
+  gap: 1.6rem;
+  padding: 2rem 1.4rem 1.6rem;
+  background:
+    radial-gradient(30rem 16rem at 80% 0%, rgba(247, 147, 30, 0.16), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02) 55%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 40px 80px -40px rgba(247, 147, 30, 0.35);
+
+  @media (min-width: 640px) {
+    padding: 2.4rem 2rem 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 3rem;
+    padding: 2.8rem;
+
+    .plan__offer {
+      padding-inline-end: 3rem;
+      border-inline-end: 1px solid var(--fp-line);
+    }
+  }
+}
+
+/* While the prerendered plan is being swapped for Loya's. */
+.plan__sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  color: #8b8b93;
+}
+
+.plan__sync-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--fp-brand);
+  animation: sync 1.2s ease-in-out infinite;
+}
+
+@keyframes sync {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.plan__error {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.08);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: #fca5a5;
+}
+
+/* No plan to show (Loya not set up, down, or empty). */
+.empty {
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.plan__badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  white-space: nowrap;
+  color: #111;
+  background: var(--fp-brand);
+  box-shadow: 0 10px 24px -10px rgba(247, 147, 30, 0.8);
+}
+
+.plan__offer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.plan__details {
+  display: grid;
+  gap: 1.6rem;
+  align-content: start;
+}
+
+.plan__name {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.plan__tagline {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--fp-muted);
+}
+
+.plan__price {
+  padding-block: 1.2rem;
+  border-block: 1px solid var(--fp-line);
+}
+
+.plan__amount {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.plan__unit {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fp-brand);
+}
+
+.plan__monthly {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #8b8b93;
+}
+
+.plan__heading {
+  margin-bottom: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--fp-brand);
+}
+
+.plan__list {
+  display: grid;
+  gap: 0.65rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.2rem;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #e4e4e7;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.15rem;
+      border-radius: 50%;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1305' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 62% no-repeat,
+        var(--fp-brand);
+    }
+  }
+}
+
+.plan__discounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--fp-line);
+    background: rgba(0, 0, 0, 0.25);
+
+    span {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+    }
+
+    strong {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--fp-brand-soft);
+    }
+  }
+}
