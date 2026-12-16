@@ -396,14 +396,54 @@ export function mapUsage(raw: unknown, index: number): UsageRecord {
         'benefitNameEn',
         'benefit.nameEn',
         'title',
-      ) ?? 'استخدام',
+      ) ?? 'زيارة',
     kind: benefitKind(pick(o, 'benefitType', 'type', 'benefit.benefitType', 'periodBenefit.benefitType', 'planBenefit.benefitType')),
     branchName: str(o, 'branchNameAr', 'branchName', 'branch.nameAr', 'branch.name', 'branch.nameEn', 'branchNameEn'),
-    date: date(o, 'redeemedAt', 'usedAt', 'redemptionDate', 'visitDate', 'createdAt', 'createdOn', 'date', 'timestamp'),
+    date: date(o, 'redeemedAt', 'redeemedOn', 'usedAt', 'redemptionDate', 'visitDate', 'createdAt', 'createdOn', 'date', 'timestamp'),
     statusLabel,
     tone,
     quantity: num(o, 'quantity', 'usedQuantity', 'count'),
   };
+}
+
+const USAGE_LIST_KEYS = [
+  'redemptions',
+  'usageHistory',
+  'history',
+  'redemptionHistory',
+  'visits',
+  'usages',
+  'transactions',
+  'operations',
+  'subscriptionRedemptions',
+] as const;
+
+/** A redemption list on this object, or one redemption object sent on its own. */
+function usageList(source: unknown): unknown[] {
+  const list = asArray(pick(source, ...USAGE_LIST_KEYS));
+  if (list.length) return list;
+  const one = pick(source, ...USAGE_LIST_KEYS);
+  return isObject(one) && pick(one, 'redeemedAt', 'redeemedOn', 'id', 'branchId') !== undefined ? [one] : [];
+}
+
+/**
+ * Redemptions may sit on the payload, inside its envelope (`data`), or on the nested subscription.
+ * `unwrap` keeps only the first envelope, so the raw body is searched too.
+ */
+function usageFrom(body: unknown): unknown[] {
+  const root = camelKeys<unknown>(body);
+  const sources: unknown[] = [root, unwrap(body)];
+  for (const source of [root, unwrap(body)]) {
+    if (!isObject(source)) continue;
+    for (const key of ['data', 'result', 'value', 'payload', 'subscription', 'userSubscription'] as const) {
+      if (isObject(source[key])) sources.push(source[key]);
+    }
+  }
+  for (const source of sources) {
+    const list = usageList(source);
+    if (list.length) return list;
+  }
+  return [];
 }
 
 export function mapDetails(body: unknown): MemberDetails {
@@ -414,7 +454,7 @@ export function mapDetails(body: unknown): MemberDetails {
   const cardRaw = pick(root, 'card', 'subscriptionCard');
   const cardNumber = str(root, 'cardNumber', 'cardCode');
 
-  const usage = asArray(pick(root, 'redemptions', 'usageHistory', 'history', 'redemptionHistory', 'visits', 'usages', 'transactions', 'operations'))
+  const usage = usageFrom(body)
     .map(mapUsage)
     .sort((a, b) => (b.date ? Date.parse(b.date) : 0) - (a.date ? Date.parse(a.date) : 0));
 
@@ -500,8 +540,11 @@ export class FortoPassApi {
     );
   }
 
+  /** GET /api/user-subscriptions/me/{id}/details — subscription, benefits, card, and redemptions. */
   subscriptionDetails(id: number): Observable<MemberDetails> {
-    return this.authed((headers) => this.http.get<unknown>(loyaUrl(`user-subscriptions/me/${id}`), { headers }).pipe(map(mapDetails)));
+    return this.authed((headers) =>
+      this.http.get<unknown>(loyaUrl(`user-subscriptions/me/${id}/details`), { headers }).pipe(map(mapDetails)),
+    );
   }
 
   private authed<T>(call: (headers: HttpHeaders) => Observable<T>): Observable<T> {
