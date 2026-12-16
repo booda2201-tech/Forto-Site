@@ -1,4 +1,4 @@
-import { PlatformLocation, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -6,7 +6,6 @@ import {
   OnDestroy,
   OnInit,
   PLATFORM_ID,
-  computed,
   inject,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -25,8 +24,6 @@ import { LoaderService } from './core/loader.service';
 import { PageStateService } from './core/page-state.service';
 import { SeoService } from './core/seo.service';
 import { SmoothScrollService } from './core/smooth-scroll.service';
-
-const STANDALONE_PAGES = ['/pass'];
 
 @Component({
   selector: 'app-root',
@@ -48,21 +45,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private navigation?: Subscription;
 
-  /** Landing pages (ads) that show without the site's navbar, footer and booking dock. */
-  protected readonly standalone = computed(() => STANDALONE_PAGES.includes(this.pageState.path()));
-  /** The intro curtain is for the main site; a landing page opens straight away. */
-  protected readonly showPreloader: boolean;
-
-  constructor() {
-    // Known before the first render (the router only reports the page later), so the chrome of
-    // the main site never flashes on a landing page.
-    const path = inject(PlatformLocation).pathname.replace(/\/+$/, '') || '/';
-    this.pageState.path.set(path);
-    this.showPreloader = !STANDALONE_PAGES.includes(path);
-  }
-
   ngOnInit(): void {
-    if (this.isBrowser && !this.showPreloader) this.loader.complete();
     if (this.isBrowser) {
       // The browser would put a reloaded page back at its old scroll position before the layout,
       // the pinned sections and the smooth scroller exist, and the page would land in the wrong place.

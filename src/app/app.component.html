@@ -1,17 +1,11 @@
-﻿@if (showPreloader) {
-  <app-preloader />
-}
+﻿<app-preloader />
 <app-cursor />
-@if (!standalone()) {
-  <app-navbar />
-}
+<app-navbar />
 
 <main>
   <router-outlet />
 </main>
 
-@if (!standalone()) {
-  <app-footer />
+<app-footer />
 
-  <app-booking-dock />
-}
+<app-booking-dock />

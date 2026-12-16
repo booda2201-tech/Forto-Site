@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { AnalyticsService } from '../../core/analytics.service';
-import { whatsappLink } from '../../core/site.config';
-import { PassCardComponent } from '../../pages/pass/pass-card/pass-card.component';
-import { FOUNDERS_LIMIT } from '../../pages/pass/pass.data';
+import { FORTO_PASS_URL, whatsappLink } from '../../core/site.config';
+import { PassCardComponent } from '../pass-card/pass-card.component';
+
+/** The founders' offer: the first cars to subscribe keep the founders' price. */
+const FOUNDERS_LIMIT = 50;
 
 interface Perk {
   icon: 'wash' | 'scan' | 'tag' | 'shield';
@@ -13,13 +14,13 @@ interface Perk {
 }
 
 /**
- * Forto Pass on the site: the membership card, what it covers and a way to the /pass page.
- * No price here: the price comes from the subscriptions system and is shown on /pass only.
+ * Forto Pass on the site: the membership card, what it covers and a link to the Forto Pass site.
+ * No price here: the price comes from the subscriptions system and is shown on the Forto Pass site.
  */
 @Component({
   selector: 'app-pass-promo',
   standalone: true,
-  imports: [RouterLink, PassCardComponent],
+  imports: [PassCardComponent],
   templateUrl: './pass-promo.component.html',
   styleUrl: './pass-promo.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +30,7 @@ export class PassPromoComponent {
   private readonly analytics = inject(AnalyticsService);
 
   protected readonly limit = FOUNDERS_LIMIT;
+  protected readonly passUrl = FORTO_PASS_URL;
   protected readonly whatsappUrl = whatsappLink('أهلاً فورتو، عايز أعرف تفاصيل اشتراك Forto Pass السنوي.');
 
   protected readonly perks: readonly Perk[] = [

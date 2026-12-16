@@ -50,7 +50,7 @@
       </ul>
 
       <div class="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start" data-aos="fade-up" data-aos-delay="200">
-        <a routerLink="/pass" class="btn-brand" data-cursor="اشترك" (click)="track('details')">
+        <a [href]="passUrl" target="_blank" rel="noopener" class="btn-brand" data-cursor="اشترك" (click)="track('details')">
           اعرف التفاصيل واشترك
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
         </a>
@@ -61,7 +61,7 @@
     </div>
 
     <!-- The card -->
-    <a routerLink="/pass" class="promo__card" data-aos="fade-up" data-aos-delay="100" aria-label="اعرف تفاصيل Forto Pass" (click)="track('details')">
+    <a [href]="passUrl" target="_blank" rel="noopener" class="promo__card" data-aos="fade-up" data-aos-delay="100" aria-label="اعرف تفاصيل Forto Pass" (click)="track('details')">
       <span class="promo__ring" aria-hidden="true"></span>
       <app-pass-card label="ANNUAL" holder="عضو مؤسس" />
       <span class="promo__tag font-wordmark" aria-hidden="true">FOUNDERS · {{ limit }} CARS</span>

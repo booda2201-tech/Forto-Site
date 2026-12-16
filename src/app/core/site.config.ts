@@ -48,6 +48,11 @@ export const NAV_LINKS: readonly NavLink[] = [
   { label: 'العنوان والتواصل', key: 'contact', fragment: 'contact' },
 ];
 
+/** Forto Pass (the annual membership) lives on its own site; the home page promo links to it. */
+export const FORTO_PASS_URL = 'https://pass.fortoegypt.com';
+/** Shows the Forto Pass promo section on the home page. */
+export const SHOW_PASS_PROMO = false;
+
 /** Builds a click-to-chat link using the WhatsApp (wa.me) API. */
 export function whatsappLink(message: string = SITE.whatsappMessage): string {
   return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(message)}`;

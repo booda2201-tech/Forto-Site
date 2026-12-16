@@ -8,6 +8,7 @@ import { PassPromoComponent } from '../../components/pass-promo/pass-promo.compo
 import { ReelsComponent } from '../../components/reels/reels.component';
 import { ServicesComponent } from '../../components/services/services.component';
 import { CENTER_REELS } from '../../core/departments';
+import { SHOW_PASS_PROMO } from '../../core/site.config';
 
 /** Home: the hero, the three departments, Forto Pass, the place, a tour video and how to reach us. */
 @Component({
@@ -18,7 +19,9 @@ import { CENTER_REELS } from '../../core/departments';
     <app-hero-story />
     <app-marquee />
     <app-services />
-    <app-pass-promo />
+    @if (showPassPromo) {
+      <app-pass-promo />
+    }
     <app-center />
     <app-reels [reels]="centerReels" kicker="فيديو المركز" titleLead="خد" titleAccent="جولة" titleTail="في المركز" />
     <app-cta />
@@ -28,4 +31,5 @@ import { CENTER_REELS } from '../../core/departments';
 })
 export class HomePage {
   protected readonly centerReels = CENTER_REELS;
+  protected readonly showPassPromo = SHOW_PASS_PROMO;
 }

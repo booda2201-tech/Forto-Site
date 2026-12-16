@@ -4,12 +4,5 @@
     "secure": true,
     "changeOrigin": true,
     "logLevel": "warn"
-  },
-  "/loya": {
-    "target": "https://alhendalcompany-001-site8.jtempurl.com",
-    "secure": true,
-    "changeOrigin": true,
-    "pathRewrite": { "^/loya": "" },
-    "logLevel": "warn"
   }
 }

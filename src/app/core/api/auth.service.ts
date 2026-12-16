@@ -13,7 +13,7 @@ interface Stored {
 }
 
 /** Reads the `exp` claim (seconds) of a JWT without verifying it; the server does that. */
-export function expiresAt(token: string): number {
+function expiresAt(token: string): number {
   try {
     const payload = token.split('.')[1] ?? '';
     const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number };
